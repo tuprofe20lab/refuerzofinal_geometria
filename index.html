@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>Profe 20 Lab · Refuerzo final de geometría</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body { margin: 0; padding: 0; background: #0a0322; }
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; min-height: 44px; min-width: 44px; }
+        html { font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 38px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html, body { max-width: 100%; overflow-x: hidden; }
+
+        /* Fondo neón principal */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.24; animation: blobMove 20s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(6vw,-4vh) scale(1.1); } 66% { transform: translate(-5vw,5vh) scale(0.92); } }
+
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45)); }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes robotThinkTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+        @keyframes robotJump { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+        @keyframes robotTalkArmL { 0%, 100% { transform: rotate(45deg); } 50% { transform: rotate(95deg); } }
+        @keyframes robotTalkArmR { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(-95deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes finalGlowNeon { 0%, 100% { box-shadow: 0 0 10px rgba(16,185,129,0.45); } 50% { box-shadow: 0 0 28px rgba(198,255,0,0.9); } }
+        @keyframes neonPulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,61,242,0.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,61,242,1)); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-robotTalkArmL { animation: robotTalkArmL 0.6s ease-in-out infinite; }
+        .animate-robotTalkArmR { animation: robotTalkArmR 0.6s ease-in-out infinite 0.1s; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-finalGlowNeon { animation: finalGlowNeon 1.6s ease-in-out infinite; }
+        .animate-shake { animation: shake 0.35s ease-in-out 2; }
+
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
+
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* Disposición adaptable del laboratorio */
+        .split { display: flex; flex-direction: column; }
+        .split-side { width: 100%; border-top: 3px solid #fff; }
+        .scene-h { height: auto; }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-main { flex: 1 1 0; min-width: 0; }
+            .split-side { width: 48%; max-width: none; flex-shrink: 0; border-top: 0; border-left: 3px solid #fff; }
+        }
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+        }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) {
+            .split { height: calc(100vh - 1rem); height: calc(100dvh - 1rem); }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+            .hide-short { display: none !important; }
+        }
+
+        .viz-box { aspect-ratio: var(--ar); width: 100%; max-height: 70vh; }
+        @media (min-width: 1024px) and (min-height: 620px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 8rem; max-height: none; } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 10rem; max-height: none; } }
+
+        /* KaTeX */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex { font-size: clamp(1.02rem, 1.25vw, 1.32rem) !important; color: #0f172a; }
+        .m-final .katex { font-size: clamp(1.08rem, 1.35vw, 1.45rem) !important; color: #065f46; }
+        .m-head .katex { font-size: 1.1em !important; color: #ffe600; }
+        .m-dark .katex { color: #0f172a; }
+        .m-white .katex { color: #ffffff; }
+        .m-inline .katex { font-size: 1.05em !important; }
+        .m-scene .katex { font-size: clamp(0.98rem, 1.15vw, 1.25rem) !important; color: #0f172a; }
+        .m-card .katex { font-size: 1.02rem !important; color: #0f172a; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 2.05; }
+        .tex-wrap .katex { white-space: normal; }
+
+        svg text { font-family: 'Nunito', sans-serif; font-weight: 900; paint-order: stroke; }
+        .geo-t { transition: opacity 0.4s ease, stroke-width 0.3s; }
+        .geo-in { animation: fadeUp 0.4s ease-out both; }
+        .glow-pulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .reto-input { min-height: 44px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback } = React;
+        const R = String.raw;
+
+        // =========================================================================
+        // 1. ICONOS SVG INLINE
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 24, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+
+        // =========================================================================
+        // 2. CONTROLADOR DE AUDIO (WEB AUDIO API)
+        // =========================================================================
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.04;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 760;
+                filter.connect(mainGain);
+                mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (this.ctx.state !== 'running') return;
+                    const chord = chords[chordIndex];
+                    chordIndex = (chordIndex + 1) % chords.length;
+                    chord.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime;
+                        const delay = i * 0.2;
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.14, now + delay + 2);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                        osc.connect(gain);
+                        gain.connect(filter);
+                        osc.start(now + delay);
+                        osc.stop(now + delay + 7.5);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle'; o.frequency.value = freq;
+                        o.connect(g); g.connect(this.ctx.destination);
+                        const startTime = now + (i * 0.07);
+                        g.gain.setValueAtTime(0, startTime);
+                        g.gain.linearRampToValueAtTime(0.18, startTime + 0.04);
+                        g.gain.linearRampToValueAtTime(0, startTime + 0.35);
+                        o.start(startTime); o.stop(startTime + 0.35);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now); osc.stop(now + 0.18);
+                }
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+
+        // =========================================================================
+        // 3. ROBOT ASISTENTE Y KATEX
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+            const getContainerAnim = () => isFinalStep ? 'animate-robotJump' : isThinking ? 'animate-robotThinkTilt' : 'animate-robotFloat';
+            const getArmLAnim = () => isFinalStep ? 'rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmL' : 'rotate-45';
+            const getArmRAnim = () => isFinalStep ? '-rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmR' : '-rotate-45';
+            const getEyes = () => {
+                if (isFinalStep) return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div></div>;
+                if (isHighlighting) return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div></div>;
+                if (step === 0) return <div className="w-full flex justify-between px-1.5"><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div></div>;
+                return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div></div>;
+            };
+            const getMouth = () => {
+                if (isFinalStep) return <div className="w-4 h-2.5 bg-rose-400 rounded-b-full mt-1"></div>;
+                if (step === 0 && !isHighlighting) return <div className="w-3 h-1 bg-cyan-300 rounded-full mt-1"></div>;
+                return <div className="w-2.5 h-2.5 bg-rose-400 rounded-full mt-1 animate-ping"></div>;
+            };
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${getContainerAnim()}`}>
+                    <div className="relative z-0 flex flex-col items-center translate-y-1">
+                        <div className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_currentColor] z-10 transition-colors duration-300 ${isFinalStep ? 'text-emerald-400 bg-emerald-400' : 'text-yellow-400 bg-yellow-400 animate-pulse'}`}></div>
+                        <div className="w-1.5 h-3 bg-slate-300"></div>
+                    </div>
+                    <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-white to-slate-200 rounded-xl border-[2.5px] border-indigo-400 shadow-xl flex flex-col items-center justify-center p-1">
+                        <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center p-1 shadow-inner border-[1.5px] border-indigo-500">
+                            {getEyes()}
+                            {getMouth()}
+                        </div>
+                    </div>
+                    <div className={`absolute top-1/2 -left-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${getArmLAnim()}`}></div>
+                    <div className={`absolute top-1/2 -right-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${getArmRAnim()}`}></div>
+                </div>
+            );
+        };
+
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+
+        // =========================================================================
+        // 4. PIZARRA DIGITAL (Lápiz con Shift + Resaltador 2s + Borrador + Undo)
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' }, { name: 'Azul', hex: '#2563eb' }, { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' }, { name: 'Magenta', hex: '#ff2e93' }, { name: 'Amarillo', hex: '#facc15' }
+        ];
+        const useWhiteboard = () => {
+            const canvasRef = useRef(null);
+            const highlightRef = useRef(null);
+            const highlightStrokes = useRef([]);
+            const highlightFrame = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const [penWidth, setPenWidth] = useState(5);
+            const [highlightWidth, setHighlightWidth] = useState(26);
+            const pts = useRef([]); const snap = useRef(null); const pid = useRef(null); const hist = useRef([]);
+            const shiftLine = useRef(false);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                const cv = canvasRef.current; if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0 || (cv.width === w && cv.height === h)) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0) { copy = document.createElement('canvas'); copy.width = cv.width; copy.height = cv.height; copy.getContext('2d').drawImage(cv, 0, 0); }
+                        cv.width = w; cv.height = h;
+                        const hl = highlightRef.current;
+                        if (hl) { hl.width = w; hl.height = h; highlightStrokes.current = []; }
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                        hist.current = [];
+                    });
+                };
+                const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+                return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); };
+            }, []);
+
+            // Función Shift: convierte el trazo activo en una línea recta exacta (0°, 45°, 90°, etc.)
+            const straightPoints = (raw) => {
+                if (raw.length < 2) return raw;
+                const a = raw[0], b = raw[raw.length - 1];
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const distance = Math.hypot(dx, dy);
+                const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+                return [a, { x: a.x + distance * Math.cos(angle), y: a.y + distance * Math.sin(angle) }];
+            };
+
+            // Resaltador independiente: se desvanece por completo exactamente a los 2000 ms (2 segundos)
+            const drawHighlights = () => {
+                const cv = highlightRef.current;
+                if (!cv) return;
+                const ctx = cv.getContext('2d');
+                const now = performance.now();
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = highlightStrokes.current.filter(s => s.endedAt === null || now - s.endedAt < 2000);
+                highlightStrokes.current.forEach(s => {
+                    const elapsed = s.endedAt === null ? 0 : now - s.endedAt;
+                    const fade = s.endedAt === null ? 1 : Math.min(1, Math.max(0, (2000 - elapsed) / 400));
+                    const p = s.endedAt === null && s.straight ? straightPoints(s.points) : s.points;
+                    if (!p.length) return;
+                    ctx.save();
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.globalAlpha = 0.48 * fade;
+                    ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = s.width;
+                    ctx.beginPath();
+                    if (p.length === 1) { ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2); ctx.fill(); }
+                    else {
+                        ctx.moveTo(p[0].x, p[0].y);
+                        for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                        ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+                highlightFrame.current = highlightStrokes.current.length ? requestAnimationFrame(drawHighlights) : null;
+            };
+            const startHighlightAnimation = () => {
+                if (highlightFrame.current === null) highlightFrame.current = requestAnimationFrame(drawHighlights);
+            };
+            useEffect(() => () => { if (highlightFrame.current !== null) cancelAnimationFrame(highlightFrame.current); }, []);
+
+            const render = () => {
+                if (tool === 'hl') { startHighlightAnimation(); return; }
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const p = shiftLine.current ? straightPoints(pts.current) : pts.current;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 34; }
+                else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = penWidth; }
+                ctx.beginPath();
+                if (p.length === 1) { ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+                else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                }
+                ctx.restore();
+            };
+            const pos = (e) => { const r = canvasRef.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const img = tool === 'hl' ? null : ctx.getImageData(0, 0, cv.width, cv.height);
+                if (img) { hist.current.push(img); if (hist.current.length > 25) hist.current.shift(); }
+                snap.current = img; pts.current = [pos(e)]; pid.current = e.pointerId;
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') highlightStrokes.current.push({ points: pts.current, color: color === '#0f172a' ? '#facc15' : color, width: highlightWidth, straight: shiftLine.current, endedAt: null });
+                cv.setPointerCapture(e.pointerId); render();
+            };
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') {
+                    const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (active && active.endedAt === null) active.straight = shiftLine.current;
+                }
+                render();
+            };
+            const up = (e) => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current; if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                if (tool === 'pen') { shiftLine.current = e.shiftKey; render(); }
+                if (tool === 'hl') {
+                    const current = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (current && current.endedAt === null) {
+                        current.straight = (e.type === 'pointercancel' || e.type === 'lostpointercapture') ? shiftLine.current : e.shiftKey;
+                        if (current.straight) current.points = straightPoints(current.points);
+                        current.straight = false;
+                        current.endedAt = performance.now();
+                    }
+                    startHighlightAnimation();
+                }
+                pid.current = null;
+                shiftLine.current = false;
+            };
+            useEffect(() => {
+                if (tool !== 'pen' && tool !== 'hl') return;
+                const onShift = (e) => {
+                    if (e.key !== 'Shift' || pid.current === null) return;
+                    shiftLine.current = e.type === 'keydown';
+                    if (tool === 'hl') {
+                        const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                        if (active && active.endedAt === null) active.straight = shiftLine.current;
+                    }
+                    render();
+                };
+                window.addEventListener('keydown', onShift);
+                window.addEventListener('keyup', onShift);
+                return () => { window.removeEventListener('keydown', onShift); window.removeEventListener('keyup', onShift); };
+            }, [tool, color, penWidth, highlightWidth]);
+
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = [];
+                if (highlightRef.current) highlightRef.current.getContext('2d').clearRect(0, 0, highlightRef.current.width, highlightRef.current.height);
+            };
+            const undo = () => {
+                const cv = canvasRef.current; if (!hist.current.length) return;
+                sfx('pop-reverse'); cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+            useEffect(() => {
+                const k = (e) => { if (e.key === 'Escape') setTool('use'); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            }, []);
+            const pick = (t) => { sfx('pop'); setTool(cur => (cur === t && t !== 'use') ? 'use' : t); };
+
+            const tb = (on, extra = '') => `min-h-[44px] px-2 sm:px-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-700 border-slate-300'}`;
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1 bg-white/95 p-1 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar la simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz (mantén Shift para líneas rectas)" className={tb(tool === 'pen', 'bg-indigo-500 text-white border-indigo-700')}>✏️ <span className="hidden min-[420px]:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador (se desvanece en 2 s · Shift para recta)" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden min-[420px]:inline">Resaltador</span></button>
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-400 text-white border-pink-600')}>🧽 <span className="hidden min-[420px]:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar la pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️ <span className="hidden min-[420px]:inline">Limpiar</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-xl border border-slate-300 text-slate-800">
+                            <label htmlFor="stroke-width" className="text-[11px] font-black whitespace-nowrap">{tool === 'pen' ? 'Shift=recta ·' : '2s ·'}</label>
+                            <input id="stroke-width" type="range" min={tool === 'pen' ? 2 : 10} max={tool === 'pen' ? 22 : 56} step="1"
+                                value={tool === 'pen' ? penWidth : highlightWidth}
+                                onChange={e => tool === 'pen' ? setPenWidth(Number(e.target.value)) : setHighlightWidth(Number(e.target.value))}
+                                className="w-20 sm:w-24 accent-indigo-600" />
+                            <span className="text-[11px] font-black tabular-nums">{tool === 'pen' ? penWidth : highlightWidth}px</span>
+                        </div>
+                    )}
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1 pl-0.5">
+                            {PEN_COLORS.map(c => (
+                                <button key={c.hex} onClick={() => { sfx('pop'); setColor(c.hex); }} title={c.name} aria-label={'Color ' + c.name}
+                                    className={`!min-w-[36px] !min-h-[36px] w-9 h-9 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[3px] outline-slate-800 scale-105' : 'border-black/15'}`} style={{ background: c.hex }} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+            const canvas = (
+                <>
+                    <canvas ref={highlightRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 59, pointerEvents: 'none' }} />
+                    <canvas ref={canvasRef} aria-hidden="true"
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 60, pointerEvents: drawing ? 'auto' : 'none', touchAction: drawing ? 'none' : 'auto', cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default' }}
+                        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} />
+                </>
+            );
+            return { toolbar, canvas, tool, drawing };
+        };
+
+        // =========================================================================
+        // 5. DECORADOS Y COMPONENTES BASE UI
+        // =========================================================================
+        const FloatingBackground = memo(() => {
+            const symbols = ['\\triangle ABC \\sim \\triangle PQR', 'b^2 = m\\cdot c', 'h^2 = m\\cdot n', 'c^2 = a^2 + b^2', 'a\\cdot b = c\\cdot h', '\\text{AA}', '\\text{LAL}', '\\text{LLL}', '\\alpha^\\circ', '\\theta^\\circ', '90^\\circ'];
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 20 }).map((_, i) => ({
+                id: i, symbol: symbols[i % symbols.length], color: colors[i % colors.length],
+                left: `${(i * 5 + 2) % 95}%`, dur: `${15 + (i % 6) * 2.5}s`, delay: `-${(i * 1.9) % 22}s`,
+                size: `${1.05 + (i % 3) * 0.4}rem`, op: 0.14 + (i % 3) * 0.05
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div key={el.id} className="absolute font-black animate-floatUp m-white" style={{ left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op, color: el.color, textShadow: `0 0 12px ${el.color}`, animationDuration: el.dur, animationDelay: el.delay }}>
+                            <Tex tex={`\\color{${el.color}}{${el.symbol}}`} />
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 100 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1050}px`, ty: `${(Math.random() - 1) * 820}px`, rot: `${Math.random() * 720}deg`, delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className={`absolute w-3.5 h-3.5 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`} style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}`, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '55%' }} />
+                    ))}
+                </div>
+            );
+        });
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 2100); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-800'
+            }[kind];
+            return <button onClick={onClick} disabled={disabled} title={title} className={`min-h-[44px] ${small ? 'px-3 text-xs sm:text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-2.5 ${className}`}>
+                <div className="shrink-0 pt-2 pl-1"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-800 rounded-2xl rounded-bl-sm px-3 sm:px-3.5 py-2 font-bold text-xs sm:text-sm leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_18px_rgba(0,240,255,0.4)] m-dark"><Tx text={text} /></div>
+            </div>
+        );
+
+        const Stat = ({ label, value, color = '#7c3aed', className = '' }) => (
+            <div className={`rounded-xl px-2.5 py-1 bg-white border-2 text-center leading-tight ${className}`} style={{ borderColor: color }}>
+                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider" style={{ color }}>{label}</div>
+                <div className="text-xs sm:text-base font-black text-slate-900 m-dark">{value}</div>
+            </div>
+        );
+
+        // =========================================================================
+        // 6. DATOS COMPLETOS: BLOQUE 1 (SEMEJANZA) Y BLOQUE 2 (RELACIONES MÉTRICAS)
+        // =========================================================================
+        const BLOCKS = [
+            {
+                id: 'semejanza',
+                badge: 'BLOQUE 1',
+                title: 'Semejanza de triángulos',
+                subtitle: '3 casos de semejanza (AA, LAL, LLL) · Teoría paso a paso + 9 ejemplos del PDF',
+                color: '#00e5ff',
+                gradient: 'from-[#00c2ff] to-[#7c3aed]',
+                emoji: '📐',
+                groups: [
+                    {
+                        id: 'aa',
+                        short: 'Caso 1: AA',
+                        title: 'Caso 1 · Ángulo – Ángulo (AA)',
+                        color: '#00c8ff',
+                        items: [
+                            {
+                                id: 'b1-aa-t', kind: 'simPair', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Caso 1 · Criterio AA', emoji: '📘',
+                                stmt: 'Criterio AA: Dos triángulos son semejantes si tienen al menos dos ángulos interiores respectivamente de igual medida ($\\alpha^\\circ$ y $\\theta^\\circ$).',
+                                p: { mode: 'aa-theory', s1: [6, 8, 9], s2: [9, 12, 13.5], labels1: ['c', 'a', 'b'], labels2: ['r', 'p', 'q'], ang1: ['α°', 'β°', 'θ°'], ang2: ['α°', 'β°', 'θ°'], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'] },
+                                chips: [{ l: 'Condición', v: R`2 \text{ ángulos iguales}`, c: '#0284c7', onAt: 0 }, { l: 'Tercer ángulo', v: R`\beta^\circ = 180^\circ - \alpha^\circ - \theta^\circ`, c: '#7c3aed', onAt: 1 }, { l: 'Conclusión', v: R`\triangle ABC \sim \triangle PQR`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Comparar escala', say: R`Observa cómo al escalar $\triangle ABC$ por el factor $k$, coincide exactamente con $\triangle PQR$: sus ángulos no cambian.` },
+                                steps: [
+                                    { t: 'Paso 1: Identificar dos ángulos iguales', tex: [R`m\angle A = m\angle P = \alpha^\circ`, R`m\angle C = m\angle R = \theta^\circ`], say: R`Basta encontrar **dos pares de ángulos interiores iguales** en los dos triángulos.` },
+                                    { t: 'Paso 2: El tercer ángulo también es igual', tex: [R`\alpha^\circ + \beta^\circ + \theta^\circ = 180^\circ`, R`\Rightarrow m\angle B = m\angle Q = \beta^\circ`], say: R`Como la suma interior siempre es $180^\circ$, el tercer ángulo automáticamente mide igual.` },
+                                    { t: 'Paso 3: Ubicar lados homólogos', tex: [R`\text{Opuestos a }\theta^\circ: \overline{AB} \text{ y } \overline{PQ}`, R`\text{Opuestos a }\alpha^\circ: \overline{BC} \text{ y } \overline{QR}`], say: R`Los **lados homólogos** son los que se oponen a ángulos de igual medida.` },
+                                    { t: 'Paso 4: Plantear la proporción', final: true, tex: [R`\triangle ABC \sim \triangle PQR`, R`\dfrac{AB}{PQ} = \dfrac{BC}{QR} = \dfrac{AC}{PR} = k`], say: R`¡Listo! Al ser semejantes por **AA**, sus lados homólogos son proporcionales con razón $k$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-aa-1', kind: 'simPair', tab: 'Ejemplo 1',
+                                tag: 'Caso AA · PDF pág. 3 ej. 1', emoji: '1️⃣',
+                                stmt: 'En $\\triangle ABC$ y $\\triangle PQR$, $m\\angle A = m\\angle P = \\alpha^\\circ$ y $m\\angle C = m\\angle R = \\theta^\\circ$. Si $AB = 6\\text{ cm}$, $BC = 10\\text{ cm}$ y $PQ = 18\\text{ cm}$, calcule $QR$.',
+                                ans: { val: 30, unit: 'cm', label: 'QR' },
+                                p: { mode: 'aa-1', s1: [6, 10, 11.5], s2: [18, 30, 34.5], labels1: ['6', '10', ''], labels2: ['18', 'x', ''], ang1: ['α°', '', 'θ°'], ang2: ['α°', '', 'θ°'], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 1] },
+                                chips: [{ l: 'Criterio', v: R`\text{AA } (\alpha^\circ,\ \theta^\circ)`, c: '#0284c7', onAt: 0 }, { l: 'Razón k', v: R`\frac{6}{18} = \frac{1}{3}`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`QR = 30\text{ cm}`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar homólogos', say: R`Mira el factor de escala: $PQ = 18$ es el **triple** de $AB = 6$, entonces $QR$ es el triple de $BC = 10$.` },
+                                steps: [
+                                    { t: 'Verificar el caso AA', tex: [R`m\angle A = m\angle P = \alpha^\circ,\quad m\angle C = m\angle R = \theta^\circ`, R`\Rightarrow \triangle ABC \sim \triangle PQR \text{ (Caso AA)}`], say: R`Ambos triángulos comparten $\alpha^\circ$ y $\theta^\circ$. Por el criterio **AA**, son semejantes.` },
+                                    { t: 'Identificar lados homólogos', tex: [R`\text{Opuestos a }\theta^\circ:\ AB = 6 \text{ y } PQ = 18`, R`\text{Opuestos a }\alpha^\circ:\ BC = 10 \text{ y } QR = x`], say: R`Emparejamos siempre el lado opuesto a $\theta^\circ$ con el opuesto a $\theta^\circ$, y lo mismo para $\alpha^\circ$.` },
+                                    { t: 'Plantear la proporción', tex: [R`\dfrac{AB}{PQ} = \dfrac{BC}{QR} \Rightarrow \dfrac{6}{18} = \dfrac{10}{x}`, R`\dfrac{1}{3} = \dfrac{10}{x}`], say: R`Simplificamos $\tfrac{6}{18} = \tfrac{1}{3}$ para que el despeje sea rapidísimo.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = 10 \cdot 3 = 30`, R`QR = 30\text{ cm}`], say: R`¡Excelente! La longitud de $QR$ es $30\text{ cm}$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-aa-2', kind: 'simParallel', tab: 'Ejemplo 2',
+                                tag: 'Caso AA · Paralela (PDF pág. 3 ej. 4)', emoji: '2️⃣',
+                                stmt: 'En $\\triangle ABC$ se traza $\\overline{PQ} \\parallel \\overline{AC}$, con $BP = 2$, $PA = 6$ y $AC = 20$. Calcule $PQ$.',
+                                ans: { val: 5, unit: 'u', label: 'PQ' },
+                                p: { ratio: 0.25, topLbl: '2', botLbl: '6', midLbl: 'x', baseLbl: '20', vTop: 'B', vL: 'A', vR: 'C', vP: 'P', vQ: 'Q', showAng: true },
+                                chips: [{ l: 'Paralelas', v: R`\overline{PQ} \parallel \overline{AC}`, c: '#0284c7', onAt: 0 }, { l: 'Lado BA', v: R`2 + 6 = 8`, c: '#ff9a00', onAt: 2 }, { l: 'Respuesta', v: R`PQ = 5`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Separar ΔPBQ', say: R`Al separar el triángulo pequeño $\triangle PBQ$ del grande $\triangle ABC$, ves clarito que tienen los mismos ángulos.` },
+                                steps: [
+                                    { t: 'Ángulos entre paralelas', tex: [R`\overline{PQ} \parallel \overline{AC} \Rightarrow m\angle BPQ = m\angle BAC = \alpha^\circ`, R`m\angle BQP = m\angle BCA = \theta^\circ`], say: R`Como $\overline{PQ} \parallel \overline{AC}$, los ángulos correspondientes son iguales.` },
+                                    { t: 'Aplicar caso AA', tex: [R`\triangle PBQ \sim \triangle ABC \text{ (Caso AA)}`], say: R`El triángulo pequeño superior es semejante al triángulo total.` },
+                                    { t: 'Calcular el lado total BA', tex: [R`BA = BP + PA = 2 + 6 = 8`, R`\dfrac{PQ}{AC} = \dfrac{BP}{BA} \Rightarrow \dfrac{x}{20} = \dfrac{2}{8}`], say: R`¡Cuidado! Se compara el lado pequeño $BP = 2$ con el **lado total** $BA = 8$, no con $6$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`\dfrac{x}{20} = \dfrac{1}{4} \Rightarrow x = \dfrac{20}{4} = 5`, R`PQ = 5`], say: R`¡Muy bien! $PQ$ mide $5$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-aa-3', kind: 'simBowtie', tab: 'Ejemplo 3',
+                                tag: 'Caso AA · Corbatita (PDF pág. 3 ej. 5)', emoji: '3️⃣',
+                                stmt: 'En la figura, $\\triangle PBQ$ y $\\triangle CBA$ son opuestos por el vértice $B$, con $m\\angle PQB = m\\angle BAC = \\theta^\\circ$. Si $PB = 8$, $BC = 14$ y $AC = 21$, calcule $PQ = x$.',
+                                ans: { val: 12, unit: 'u', label: 'x' },
+                                p: { mode: 'aa', topBase: 'x', botBase: '21', topSide: '8', botSide: '14', showTheta: true, v: ['P', 'Q', 'B', 'A', 'C'] },
+                                chips: [{ l: 'En vértice B', v: R`\text{Opuestos iguales}`, c: '#7c3aed', onAt: 0 }, { l: 'Proporción', v: R`\frac{x}{21} = \frac{8}{14}`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 12`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Girar ΔPBQ', say: R`Mira la figura tipo «corbatita»: los ángulos opuestos en $B$ y los ángulos $\theta^\circ$ garantizan semejanza por AA.` },
+                                steps: [
+                                    { t: 'Verificar el caso AA', tex: [R`m\angle PBQ = m\angle CBA \text{ (opuestos por el vértice)}`, R`m\angle PQB = m\angle BAC = \theta^\circ \Rightarrow \triangle PBQ \sim \triangle CBA`], say: R`Tenemos el ángulo opuesto por el vértice en $B$ y el ángulo $\theta^\circ$: ¡semejanza por **AA**!` },
+                                    { t: 'Identificar lados homólogos', tex: [R`\text{Opuestos a }\theta^\circ:\ PB = 8 \text{ y } BC = 14`, R`\text{Opuestos a }\angle B:\ PQ = x \text{ y } AC = 21`], say: R`Ubicamos los lados opuestos a los mismos ángulos para no equivocarnos.` },
+                                    { t: 'Plantear y simplificar', tex: [R`\dfrac{x}{21} = \dfrac{8}{14} = \dfrac{4}{7}`], say: R`Simplificamos $\tfrac{8}{14}$ sacando mitad: queda $\tfrac{4}{7}$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \dfrac{4 \cdot 21}{7} = 4 \cdot 3 = 12`, R`x = 12`], say: R`¡Genial! El segmento $PQ = x$ mide $12$. 🎉` }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'lal',
+                        short: 'Caso 2: LAL',
+                        title: 'Caso 2 · Lado – Ángulo – Lado (LAL)',
+                        color: '#ff3df2',
+                        items: [
+                            {
+                                id: 'b1-lal-t', kind: 'simPair', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Caso 2 · Criterio LAL', emoji: '📘',
+                                stmt: 'Criterio LAL: Dos triángulos son semejantes si tienen un ángulo de igual medida ($\\theta^\\circ$) y los dos lados que forman dicho ángulo son respectivamente proporcionales.',
+                                p: { mode: 'lal-theory', s1: [7, 9, 10], s2: [10.5, 13.5, 15], labels1: ['', 'a', 'b'], labels2: ['', 'm', 'n'], ang1: ['', '', 'θ°'], ang2: ['', '', 'θ°'], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [1, 2] },
+                                chips: [{ l: 'Ángulo igual', v: R`m\angle C = m\angle R = \theta^\circ`, c: '#ff2e93', onAt: 0 }, { l: 'Lados adyacentes', v: R`\frac{a}{m} = \frac{b}{n} = k`, c: '#7c3aed', onAt: 1 }, { l: 'Conclusión', v: R`\triangle ABC \sim \triangle PQR`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Verificar proporción', say: R`El ángulo $\theta^\circ$ debe estar **entre** los dos lados proporcionales. ¡Por eso se llama Lado–Ángulo–Lado!` },
+                                steps: [
+                                    { t: 'Paso 1: Ubicar el ángulo igual', tex: [R`m\angle BCA = m\angle QRP = \theta^\circ`], say: R`Primero identificamos un ángulo de igual medida $\theta^\circ$ en ambos triángulos.` },
+                                    { t: 'Paso 2: Comparar los lados que forman θ°', tex: [R`\text{En }\triangle ABC:\ a \text{ y } b \quad\vert\quad \text{En }\triangle PQR:\ m \text{ y } n`], say: R`Tomamos los dos lados que **nacen del vértice** del ángulo $\theta^\circ$.` },
+                                    { t: 'Paso 3: Confirmar igualdad de razones', tex: [R`\dfrac{a}{m} = \dfrac{b}{n} = k`], say: R`Dividimos el menor con el menor y el mayor con el mayor. Si dan la misma constante $k$, cumple LAL.` },
+                                    { t: 'Paso 4: Conclusión de semejanza', final: true, tex: [R`\triangle ABC \sim \triangle PQR \text{ (Caso LAL)}`, R`\Rightarrow \dfrac{AB}{PQ} = k`], say: R`¡Exacto! El tercer lado también guarda la misma razón $k$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lal-1', kind: 'simPair', tab: 'Ejemplo 1',
+                                tag: 'Caso LAL · Dos triángulos', emoji: '1️⃣',
+                                stmt: 'En $\\triangle ABC$ ($AB = 6$, $AC = 9$, $BC = 12$, $m\\angle A = \\theta^\\circ$) y $\\triangle PQR$ ($PQ = 4$, $PR = 6$, $m\\angle P = \\theta^\\circ$), calcule $QR = x$.',
+                                ans: { val: 8, unit: 'u', label: 'x' },
+                                p: { mode: 'lal-1', s1: [6, 12, 9], s2: [4, 8, 6], labels1: ['6', '12', '9'], labels2: ['4', 'x', '6'], ang1: ['θ°', '', ''], ang2: ['θ°', '', ''], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 2] },
+                                chips: [{ l: 'Ángulo', v: R`m\angle A = m\angle P = \theta^\circ`, c: '#ff2e93', onAt: 0 }, { l: 'Razón k', v: R`\frac{6}{4} = \frac{9}{6} = \frac{3}{2}`, c: '#7c3aed', onAt: 1 }, { l: 'Respuesta', v: R`x = 8`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Comparar lados', say: R`Comparamos los lados que forman $\theta^\circ$: $6/4 = 3/2$ y $9/6 = 3/2$. ¡Misma razón!` },
+                                steps: [
+                                    { t: 'Ubicar el ángulo igual', tex: [R`m\angle A = m\angle P = \theta^\circ`], say: R`Ambos triángulos tienen el mismo ángulo $\theta^\circ$ en los vértices $A$ y $P$.` },
+                                    { t: 'Verificar razones de lados adyacentes', tex: [R`\dfrac{AB}{PQ} = \dfrac{6}{4} = \dfrac{3}{2},\qquad \dfrac{AC}{PR} = \dfrac{9}{6} = \dfrac{3}{2}`], say: R`Las dos razones dan exactamente $\tfrac{3}{2}$.` },
+                                    { t: 'Aplicar caso LAL', tex: [R`\triangle ABC \sim \triangle PQR \text{ con } k = \dfrac{3}{2}`], say: R`Por el criterio **LAL**, el tercer lado también está en razón $\tfrac{3}{2}$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`\dfrac{BC}{QR} = \dfrac{3}{2} \Rightarrow \dfrac{12}{x} = \dfrac{3}{2}`, R`3x = 24 \Rightarrow x = 8`], say: R`¡Perfecto! El lado $QR = x$ mide $8$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lal-2', kind: 'simParallel', tab: 'Ejemplo 2',
+                                tag: 'Caso LAL · Ángulo común', emoji: '2️⃣',
+                                stmt: 'En $\\triangle ABC$ se ubican $P \\in \\overline{AB}$ y $Q \\in \\overline{AC}$ tal que $AP = 4$, $PB = 8$, $AQ = 6$, $QC = 12$ y $BC = 21$. Calcule $PQ = x$.',
+                                ans: { val: 7, unit: 'u', label: 'x' },
+                                p: { ratio: 1/3, topLbl: '4', botLbl: '8', topLblR: '6', botLblR: '12', midLbl: 'x', baseLbl: '21', vTop: 'A', vL: 'B', vR: 'C', vP: 'P', vQ: 'Q', showAng: false, showTopAng: true },
+                                chips: [{ l: 'Lados totales', v: R`AB=12,\ AC=18`, c: '#ff9a00', onAt: 1 }, { l: 'Razón k', v: R`\frac{4}{12} = \frac{6}{18} = \frac{1}{3}`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 7`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Separar ΔAPQ', say: R`Al separar $\triangle APQ$ ves que comparte el ángulo $A$ y sus dos lados son exactamente un tercio de los de $\triangle ABC$.` },
+                                steps: [
+                                    { t: 'Ángulo común en A', tex: [R`\triangle APQ \text{ y } \triangle ABC \text{ comparten el ángulo } \angle A`], say: R`Aquí no nos dicen que sean paralelas, ¡pero comparten el ángulo en el vértice $A$!` },
+                                    { t: 'Calcular los lados totales', tex: [R`AB = 4 + 8 = 12,\qquad AC = 6 + 12 = 18`], say: R`Sumamos los segmentos para tener los lados completos del triángulo grande.` },
+                                    { t: 'Verificar caso LAL', tex: [R`\dfrac{AP}{AB} = \dfrac{4}{12} = \dfrac{1}{3},\qquad \dfrac{AQ}{AC} = \dfrac{6}{18} = \dfrac{1}{3}`, R`\Rightarrow \triangle APQ \sim \triangle ABC \text{ (Caso LAL)}`], say: R`Ambas razones valen $\tfrac{1}{3}$: ¡son semejantes por **LAL**!` },
+                                    { t: 'Respuesta', final: true, tex: [R`\dfrac{PQ}{BC} = \dfrac{1}{3} \Rightarrow \dfrac{x}{21} = \dfrac{1}{3}`, R`x = 7`], say: R`¡Muy bien! $PQ = x$ mide $7$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lal-3', kind: 'simBowtie', tab: 'Ejemplo 3',
+                                tag: 'Caso LAL · Segmentos secantes', emoji: '3️⃣',
+                                stmt: 'Los segmentos $\\overline{AC}$ y $\\overline{BD}$ se cortan en $O$, con $OA = 6$, $OB = 8$, $AB = 8$, $OC = 9$ y $OD = 12$. Calcule $CD = x$.',
+                                ans: { val: 12, unit: 'u', label: 'x' },
+                                p: { mode: 'lal', topBase: '8', botBase: 'x', topSide: '6', topSideR: '8', botSide: '9', botSideR: '12', showTheta: false, v: ['A', 'B', 'O', 'D', 'C'] },
+                                chips: [{ l: 'Ángulo en O', v: R`\angle AOB = \angle COD`, c: '#7c3aed', onAt: 0 }, { l: 'Razón k', v: R`\frac{6}{9} = \frac{8}{12} = \frac{2}{3}`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`x = 12`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar LAL', say: R`Los ángulos opuestos en $O$ son iguales y los lados que los forman están en razón $2/3$.` },
+                                steps: [
+                                    { t: 'Ángulos opuestos por el vértice', tex: [R`m\angle AOB = m\angle COD = \theta^\circ`], say: R`En el punto de corte $O$, los ángulos opuestos por el vértice siempre miden igual.` },
+                                    { t: 'Comparar lados adyacentes', tex: [R`\dfrac{OA}{OC} = \dfrac{6}{9} = \dfrac{2}{3},\qquad \dfrac{OB}{OD} = \dfrac{8}{12} = \dfrac{2}{3}`], say: R`Las razones de los lados que forman $\theta^\circ$ son iguales a $\tfrac{2}{3}$.` },
+                                    { t: 'Aplicar caso LAL', tex: [R`\triangle AOB \sim \triangle COD \text{ (Caso LAL)}`], say: R`Confirmada la semejanza, el tercer lado también cumple la razón $\tfrac{2}{3}$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`\dfrac{AB}{CD} = \dfrac{2}{3} \Rightarrow \dfrac{8}{x} = \dfrac{2}{3}`, R`2x = 24 \Rightarrow x = 12`], say: R`¡Excelente! El segmento $CD = x$ mide $12$. 🎉` }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'lll',
+                        short: 'Caso 3: LLL',
+                        title: 'Caso 3 · Lado – Lado – Lado (LLL)',
+                        color: '#c6ff00',
+                        items: [
+                            {
+                                id: 'b1-lll-t', kind: 'simPair', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Caso 3 · Criterio LLL', emoji: '📘',
+                                stmt: 'Criterio LLL: Dos triángulos son semejantes si las longitudes de sus tres lados son respectivamente proporcionales ($c/r = a/p = b/q = k$).',
+                                p: { mode: 'lll-theory', s1: [6, 8, 10], s2: [9, 12, 15], labels1: ['c', 'a', 'b'], labels2: ['r', 'p', 'q'], ang1: ['', '', ''], ang2: ['', '', ''], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 1, 2] },
+                                chips: [{ l: '3 Razones', v: R`\frac{c}{r} = \frac{a}{p} = \frac{b}{q} = k`, c: '#65a30d', onAt: 1 }, { l: 'Semejanza', v: R`\triangle ABC \sim \triangle PQR`, c: '#0284c7', onAt: 2 }, { l: 'Consecuencia', v: R`\text{Ángulos iguales}`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Comparar 3 lados', say: R`Si los tres pares de lados guardan la misma proporción $k$, entonces los triángulos son semejantes y sus ángulos coinciden.` },
+                                steps: [
+                                    { t: 'Paso 1: Ordenar los lados', tex: [R`\text{Ordenar de menor a mayor en cada triángulo}`], say: R`Para no confundir los pares, ordena siempre los tres lados de menor a mayor.` },
+                                    { t: 'Paso 2: Dividir pares correspondientes', tex: [R`\dfrac{c}{r},\quad \dfrac{a}{p},\quad \dfrac{b}{q}`], say: R`Dividimos menor con menor, mediano con mediano y mayor con mayor.` },
+                                    { t: 'Paso 3: Verificar la constante k', tex: [R`\dfrac{c}{r} = \dfrac{a}{p} = \dfrac{b}{q} = k \Rightarrow \triangle ABC \sim \triangle PQR`], say: R`Si las tres divisiones dan el mismo número $k$, son semejantes por **LLL**.` },
+                                    { t: 'Paso 4: Consecuencia en los ángulos', final: true, tex: [R`\text{Ángulos opuestos a lados homólogos son iguales}`], say: R`¡Clave para resolver problemas! Una vez probada la semejanza LLL, puedes igualar sus ángulos. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lll-1', kind: 'simPair', tab: 'Ejemplo 1',
+                                tag: 'Caso LLL · Hallar ángulo (PDF pág. 4 ej. 2)', emoji: '1️⃣',
+                                stmt: '$\\triangle ABC$ tiene lados $12, 15, 18$ y $\\triangle PQR$ tiene lados $4, 5, 6$. Si el ángulo opuesto al lado $6$ mide $83^\\circ$ y el opuesto al lado $18$ mide $(3x - 7)^\\circ$, calcule $x$.',
+                                ans: { val: 30, unit: '', label: 'x' },
+                                p: { mode: 'lll-1', s1: [12, 15, 18], s2: [4, 5, 6], labels1: ['12', '15', '18'], labels2: ['4', '5', '6'], ang1: ['', '(3x−7)°', ''], ang2: ['', '83°', ''], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 1, 2] },
+                                chips: [{ l: 'Razón k', v: R`\frac{12}{4}=\frac{15}{5}=\frac{18}{6}=3`, c: '#65a30d', onAt: 0 }, { l: 'Ecuación', v: R`3x - 7 = 83`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 30`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar ángulos', say: R`Como $k = 3$ en los tres lados, los ángulos opuestos a los lados mayores ($18$ y $6$) son iguales.` },
+                                steps: [
+                                    { t: 'Dividir lados ordenados', tex: [R`\dfrac{12}{4} = 3,\qquad \dfrac{15}{5} = 3,\qquad \dfrac{18}{6} = 3`], say: R`Cada lado de $\triangle ABC$ es el triple del lado correspondiente en $\triangle PQR$.` },
+                                    { t: 'Concluir semejanza LLL', tex: [R`\triangle ABC \sim \triangle PQR \text{ (Caso LLL, } k = 3\text{)}`], say: R`Al cumplirse **LLL**, los ángulos opuestos a lados homólogos miden exactamente igual.` },
+                                    { t: 'Igualar ángulos opuestos a lados mayores', tex: [R`\text{Opuesto a }18 = \text{Opuesto a }6`, R`3x - 7 = 83`], say: R`El lado mayor es $18$ en el primero y $6$ en el segundo, así que igualamos sus ángulos opuestos.` },
+                                    { t: 'Respuesta', final: true, tex: [R`3x = 90 \Rightarrow x = 30`], say: R`¡Genial! El valor de $x$ es $30$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lll-2', kind: 'simPair', tab: 'Ejemplo 2',
+                                tag: 'Caso LLL · Triángulos 3-4-5', emoji: '2️⃣',
+                                stmt: '$\\triangle ABC$ tiene lados $6, 8, 10$ (con ángulo recto opuesto a $10$) y $\\triangle PQR$ tiene lados $9, 12, 15$. Si el ángulo opuesto a $15$ es $(2x + 10)^\\circ$, calcule $x$.',
+                                ans: { val: 40, unit: '', label: 'x' },
+                                p: { mode: 'lll-2', s1: [6, 8, 10], s2: [9, 12, 15], labels1: ['6', '8', '10'], labels2: ['9', '12', '15'], ang1: ['', '90°', ''], ang2: ['', '(2x+10)°', ''], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 1, 2] },
+                                chips: [{ l: 'Razón k', v: R`\frac{6}{9}=\frac{8}{12}=\frac{10}{15}=\frac{2}{3}`, c: '#65a30d', onAt: 0 }, { l: 'Ecuación', v: R`2x + 10 = 90`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 40`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Comparar 3-4-5', say: R`Ambos son múltiplos del triángulo notable $3-4-5$. Por eso el ángulo opuesto a $15$ también es $90^\circ$.` },
+                                steps: [
+                                    { t: 'Comparar razones de los tres lados', tex: [R`\dfrac{6}{9} = \dfrac{2}{3},\qquad \dfrac{8}{12} = \dfrac{2}{3},\qquad \dfrac{10}{15} = \dfrac{2}{3}`], say: R`Las tres razones se simplifican a $\tfrac{2}{3}$.` },
+                                    { t: 'Aplicar caso LLL', tex: [R`\triangle ABC \sim \triangle PQR \text{ (Caso LLL)}`], say: R`Por ser semejantes, los ángulos opuestos a los lados mayores ($10$ y $15$) son iguales.` },
+                                    { t: 'Plantear la ecuación', tex: [R`2x + 10 = 90`, R`2x = 80`], say: R`Igualamos $(2x + 10)^\circ$ con $90^\circ$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \dfrac{80}{2} = 40`], say: R`¡Excelente! El valor de $x$ es $40$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b1-lll-3', kind: 'simPair', tab: 'Ejemplo 3',
+                                tag: 'Caso LLL · Calcular x + y (PDF pág. 4 ej. 2)', emoji: '3️⃣',
+                                stmt: 'Dos triángulos son semejantes por LLL: $\\triangle ABC$ de lados $12, 15, 18$ y $\\triangle PQR$ de lados $8, x, y$ (donde $8$ es homólogo a $12$). Calcule $x + y$.',
+                                ans: { val: 22, unit: '', label: 'x + y' },
+                                p: { mode: 'lll-3', s1: [12, 15, 18], s2: [8, 10, 12], labels1: ['12', '15', '18'], labels2: ['8', 'x', 'y'], ang1: ['', '', ''], ang2: ['', '', ''], v1: ['A', 'B', 'C'], v2: ['P', 'Q', 'R'], hlPairs: [0, 1, 2] },
+                                chips: [{ l: 'Razón k', v: R`\frac{12}{8} = \frac{3}{2}`, c: '#65a30d', onAt: 0 }, { l: 'x , y', v: R`x = 10,\ y = 12`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x + y = 22`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Aplicar razón 3/2', say: R`Con la razón $k = 3/2$, hallamos $x = 10$ y $y = 12$ directamente.` },
+                                steps: [
+                                    { t: 'Hallar la razón de semejanza k', tex: [R`k = \dfrac{12}{8} = \dfrac{3}{2}`], say: R`Dividimos los lados homólogos conocidos: $12$ entre $8$ nos da $\tfrac{3}{2}$.` },
+                                    { t: 'Calcular x', tex: [R`\dfrac{15}{x} = \dfrac{3}{2} \Rightarrow 3x = 30 \Rightarrow x = 10`], say: R`Aplicamos la misma razón $\tfrac{3}{2}$ al lado $15$ para hallar $x$.` },
+                                    { t: 'Calcular y', tex: [R`\dfrac{18}{y} = \dfrac{3}{2} \Rightarrow 3y = 36 \Rightarrow y = 12`], say: R`Ahora aplicamos la razón $\tfrac{3}{2}$ al lado $18$ para hallar $y$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x + y = 10 + 12 = 22`], say: R`¡Muy bien! La suma $x + y$ es igual a $22$. 🎉` }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'metricas',
+                badge: 'BLOQUE 2',
+                title: 'Relaciones métricas en el triángulo rectángulo',
+                subtitle: '4 teoremas fundamentales · Teoría paso a paso + 12 ejemplos del PDF',
+                color: '#ff3df2',
+                gradient: 'from-[#ff2e93] to-[#ff9a00]',
+                emoji: '📏',
+                groups: [
+                    {
+                        id: 't1',
+                        short: 'Teorema 1: Cateto',
+                        title: 'Teorema 1 · Teorema del Cateto (b² = m·c)',
+                        color: '#00c8ff',
+                        items: [
+                            {
+                                id: 'b2-t1-t', kind: 'rightMetric', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Teorema 1 · PDF pág. 6', emoji: '📘',
+                                stmt: 'En todo triángulo rectángulo, el cuadrado de la longitud de un cateto es igual al producto de la hipotenusa por la proyección de dicho cateto sobre ella ($b^2 = m \\cdot c$ ; $a^2 = n \\cdot c$).',
+                                p: { m: 4, n: 9, lbl: { b: 'b', a: 'a', h: 'h', m: 'm', n: 'n', c: 'c' }, focus: 'cateto' },
+                                chips: [{ l: 'Semejanza', v: R`\triangle ABC \sim \triangle AHC \sim \triangle BHC`, c: '#7c3aed', onAt: 1 }, { l: 'Cateto b', v: R`b^2 = m \cdot c`, c: '#ff2e93', onAt: 2 }, { l: 'Cateto a', v: R`a^2 = n \cdot c`, c: '#0284c7', onAt: 3 }],
+                                anim: { label: 'Proyectar cateto', say: R`Mira cómo el cateto $b$ proyecta su «sombra» $m$ sobre la hipotenusa $c$. ¡Su cuadrado es $m \cdot c$!` },
+                                steps: [
+                                    { t: 'Elementos del triángulo rectángulo', tex: [R`\text{Catetos: } a, b \quad\vert\quad \text{Hipotenusa: } c = m + n`, R`\text{Altura: } h = CH \quad\vert\quad \text{Proyecciones: } m, n`], say: R`Al trazar la altura $CH$ sobre la hipotenusa, esta se divide en las proyecciones $m$ y $n$.` },
+                                    { t: 'Origen por semejanza', tex: [R`\triangle ABC \sim \triangle AHC \Rightarrow \dfrac{b}{m} = \dfrac{c}{b}`], say: R`¡Todo viene de la semejanza! Al multiplicar en aspa aparece el teorema.` },
+                                    { t: 'Fórmula para el cateto b', tex: [R`b^2 = m \cdot c`], say: R`Cateto al cuadrado = su propia proyección por toda la hipotenusa.` },
+                                    { t: 'Fórmula para el cateto a', final: true, tex: [R`a^2 = n \cdot c`], say: R`Y lo mismo para el otro cateto: $a^2 = n \cdot c$. ¡Fácil de recordar! 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t1-1', kind: 'rightMetric', tab: 'Ejemplo 1',
+                                tag: 'Teorema 1 · PDF pág. 9 ej. 7', emoji: '1️⃣',
+                                stmt: 'En un triángulo rectángulo, la altura relativa a la hipotenusa determina proyecciones de $7$ y $9$. Calcule el cateto $x$ adyacente a la proyección de $9$.',
+                                ans: { val: 12, unit: 'u', label: 'x' },
+                                p: { m: 7, n: 9, lbl: { b: '', a: 'x', h: '', m: '7', n: '9', c: '16' }, focus: 'cateto-a' },
+                                chips: [{ l: 'Proyecciones', v: R`m = 7,\ n = 9`, c: '#0284c7', onAt: 0 }, { l: 'Hipotenusa', v: R`c = 7 + 9 = 16`, c: '#ff9a00', onAt: 1 }, { l: 'Respuesta', v: R`x = 12`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar n y c', say: R`El cateto $x$ usa su proyección $n = 9$ y toda la hipotenusa $c = 16$.` },
+                                steps: [
+                                    { t: 'Identificar las proyecciones', tex: [R`m = 7,\qquad n = 9`], say: R`El cateto $x$ está encima de la proyección $n = 9$.` },
+                                    { t: 'Calcular la hipotenusa total', tex: [R`c = m + n = 7 + 9 = 16`], say: R`Sumamos ambas proyecciones para obtener la hipotenusa $c = 16$.` },
+                                    { t: 'Aplicar Teorema 1', tex: [R`x^2 = n \cdot c = 9 \cdot 16 = 144`], say: R`Multiplicamos $9 \times 16 = 144$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{144} = 12`], say: R`¡Perfecto! El cateto $x$ mide $12$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t1-2', kind: 'rightMetric', tab: 'Ejemplo 2',
+                                tag: 'Teorema 1 · PDF pág. 11 ej. 5', emoji: '2️⃣',
+                                stmt: 'En un triángulo rectángulo, un cateto mide $6$ y su proyección sobre la hipotenusa mide $4$. Calcule la hipotenusa $x$.',
+                                ans: { val: 9, unit: 'u', label: 'x' },
+                                p: { m: 5, n: 4, lbl: { b: '', a: '6', h: '', m: '', n: '4', c: 'x' }, focus: 'cateto-a' },
+                                chips: [{ l: 'Datos', v: R`a = 6,\ n = 4`, c: '#0284c7', onAt: 0 }, { l: 'Ecuación', v: R`6^2 = 4 \cdot x`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`x = 9`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar a² = n·c', say: R`Ahora conocemos el cateto ($6$) y su proyección ($4$), y despejamos la hipotenusa $x$.` },
+                                steps: [
+                                    { t: 'Identificar los datos', tex: [R`\text{Cateto } a = 6,\quad \text{Proyección } n = 4,\quad \text{Hipotenusa } c = x`], say: R`Tenemos el cateto y su propia proyección. ¡Directo al Teorema 1!` },
+                                    { t: 'Aplicar Teorema 1', tex: [R`a^2 = n \cdot c \Rightarrow 6^2 = 4 \cdot x`], say: R`Reemplazamos en la fórmula del cateto.` },
+                                    { t: 'Operar', tex: [R`36 = 4x`], say: R`$6$ al cuadrado es $36$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \dfrac{36}{4} = 9`], say: R`¡Muy bien! La hipotenusa $x$ mide $9$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t1-3', kind: 'rectMetric', tab: 'Ejemplo 3',
+                                tag: 'Teorema 1 · Rectángulo (PDF pág. 10 ej. 13)', emoji: '3️⃣',
+                                stmt: 'En un rectángulo $ABCD$, se inscribe un triángulo rectángulo apoyado en $\\overline{AD}$ cuyo vértice recto proyecta sobre $\\overline{BC}$ los segmentos $9$ y $16$. Calcule el cateto $x$ adyacente a la proyección $9$.',
+                                ans: { val: 15, unit: 'u', label: 'x' },
+                                p: {},
+                                chips: [{ l: 'Hipotenusa AD', v: R`9 + 16 = 25`, c: '#ff9a00', onAt: 0 }, { l: 'Proyección m', v: R`m = 9`, c: '#0284c7', onAt: 1 }, { l: 'Respuesta', v: R`x = 15`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Bajar proyección', say: R`Al bajar la perpendicular hacia $AD$, la proyección $m = 9$ cae exactamente debajo del segmento superior de $9$.` },
+                                steps: [
+                                    { t: 'Hallar la hipotenusa AD', tex: [R`ABCD \text{ es rectángulo} \Rightarrow AD = BC = 9 + 16 = 25`], say: R`En un rectángulo, los lados opuestos miden igual: la hipotenusa $AD$ mide $25$.` },
+                                    { t: 'Trasladar la proyección', tex: [R`\text{La proyección del cateto } x \text{ sobre } \overline{AD} \text{ es } m = 9`], say: R`Al bajar la altura hacia $AD$, el segmento $9$ se traslada intacto.` },
+                                    { t: 'Aplicar Teorema 1', tex: [R`x^2 = m \cdot AD = 9 \cdot 25 = 225`], say: R`Cateto al cuadrado es proyección por hipotenusa: $9 \times 25 = 225$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{225} = 15`], say: R`¡Excelente! El cateto $x$ mide $15$. 🎉` }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 't2',
+                        short: 'Teorema 2: Altura',
+                        title: 'Teorema 2 · Teorema de la Altura (h² = m·n)',
+                        color: '#ff3df2',
+                        items: [
+                            {
+                                id: 'b2-t2-t', kind: 'rightMetric', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Teorema 2 · PDF pág. 6', emoji: '📘',
+                                stmt: 'El cuadrado de la longitud de la altura relativa a la hipotenusa es igual al producto de las proyecciones de los catetos sobre dicha hipotenusa ($h^2 = m \\cdot n$).',
+                                p: { m: 4, n: 9, lbl: { b: '', a: '', h: 'h', m: 'm', n: 'n', c: '' }, focus: 'altura', showSemi: true },
+                                chips: [{ l: 'Semejanza', v: R`\triangle AHC \sim \triangle CHB`, c: '#7c3aed', onAt: 1 }, { l: 'Fórmula', v: R`h^2 = m \cdot n`, c: '#ff2e93', onAt: 2 }, { l: 'Semicircunferencia', v: R`\text{Ángulo inscrito } = 90^\circ`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar h² = m·n', say: R`La altura $h$ es la media geométrica de las dos proyecciones $m$ y $n$. ¡También se cumple en toda semicircunferencia!` },
+                                steps: [
+                                    { t: 'Identificar altura y proyecciones', tex: [R`\text{Altura: } h = CH,\qquad \text{Proyecciones: } m \text{ y } n`], say: R`La altura $CH$ parte del ángulo de $90^\circ$ y cae perpendicular a la hipotenusa.` },
+                                    { t: 'Demostración por semejanza', tex: [R`\triangle AHC \sim \triangle CHB \Rightarrow \dfrac{h}{m} = \dfrac{n}{h}`], say: R`Los dos triángulos rectángulos pequeños son semejantes entre sí.` },
+                                    { t: 'Teorema de la Altura', tex: [R`h^2 = m \cdot n`], say: R`Multiplicando en aspa obtenemos $h^2 = m \cdot n$.` },
+                                    { t: 'Observación en semicircunferencia', final: true, tex: [R`\overline{AB} \text{ diámetro} \Rightarrow m\angle ACB = 90^\circ \Rightarrow h^2 = m \cdot n`], say: R`¡Truco clave! Todo punto de una semicircunferencia unido a los extremos del diámetro forma $90^\circ$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t2-1', kind: 'semiMetric', tab: 'Ejemplo 1',
+                                tag: 'Teorema 2 · Semicircunferencia (PDF pág. 8 ej. 5a)', emoji: '1️⃣',
+                                stmt: 'En una semicircunferencia de diámetro $\\overline{AB}$, desde un punto de la curva se traza la perpendicular al diámetro que lo divide en segmentos de $9$ y $4$. Calcule su altura $x$.',
+                                ans: { val: 6, unit: 'u', label: 'x' },
+                                p: { m: 9, n: 4 },
+                                chips: [{ l: 'Diámetro AB', v: R`\angle \text{ inscrito } = 90^\circ`, c: '#7c3aed', onAt: 0 }, { l: 'Proyecciones', v: R`m = 9,\ n = 4`, c: '#0284c7', onAt: 1 }, { l: 'Respuesta', v: R`x = 6`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Formar triángulo', say: R`Al unir el punto superior con $A$ y $B$, aparece el triángulo rectángulo inscrito en la semicircunferencia.` },
+                                steps: [
+                                    { t: 'Propiedad de la semicircunferencia', tex: [R`\overline{AB} \text{ es diámetro} \Rightarrow \text{se forma un triángulo rectángulo}`], say: R`Por ser $\overline{AB}$ diámetro, el ángulo en la parte superior mide exactamente $90^\circ$.` },
+                                    { t: 'Identificar proyecciones', tex: [R`m = 9,\qquad n = 4,\qquad h = x`], say: R`La perpendicular $x$ es la altura relativa a la hipotenusa.` },
+                                    { t: 'Aplicar Teorema 2', tex: [R`x^2 = m \cdot n = 9 \cdot 4 = 36`], say: R`Multiplicamos las dos proyecciones: $9 \times 4 = 36$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{36} = 6`], say: R`¡Genial! La altura $x$ mide $6$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t2-2', kind: 'circleTanMetric', tab: 'Ejemplo 2',
+                                tag: 'Teorema 2 · Tangente (PDF pág. 9 ej. 11)', emoji: '2️⃣',
+                                stmt: 'En $\\triangle AOP$ recto en $O$, una circunferencia de centro $O$ es tangente a la hipotenusa $\\overline{AP}$ en $T$. Si $AT = 8$ y $TP = 2$, calcule el radio $R$.',
+                                ans: { val: 4, unit: 'u', label: 'R' },
+                                p: {},
+                                chips: [{ l: 'Tangencia', v: R`\overline{OT} \perp \overline{AP}`, c: '#7c3aed', onAt: 0 }, { l: 'Proyecciones', v: R`m = 8,\ n = 2`, c: '#0284c7', onAt: 1 }, { l: 'Respuesta', v: R`R = 4`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Trazar radio OT', say: R`El radio que llega al punto de tangencia $T$ forma $90^\circ$ con $AP$: ¡es la altura del triángulo rectángulo!` },
+                                steps: [
+                                    { t: 'Radio perpendicular a la tangente', tex: [R`T \text{ punto de tangencia} \Rightarrow \overline{OT} \perp \overline{AP}`, R`OT = R \text{ es la altura relativa a la hipotenusa}`], say: R`Al trazar $OT = R$, obtenemos la altura relativa a la hipotenusa $AP$.` },
+                                    { t: 'Identificar proyecciones', tex: [R`m = AT = 8,\qquad n = TP = 2`], say: R`Las proyecciones sobre la hipotenusa son $8$ y $2$.` },
+                                    { t: 'Aplicar Teorema 2', tex: [R`R^2 = 8 \cdot 2 = 16`], say: R`Altura al cuadrado igual al producto de proyecciones: $8 \times 2 = 16$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`R = \sqrt{16} = 4`], say: R`¡Excelente! El radio $R$ mide $4$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t2-3', kind: 'squareMetric', tab: 'Ejemplo 3',
+                                tag: 'Teorema 2 · Cuadrado (PDF pág. 10 ej. 14)', emoji: '3️⃣',
+                                stmt: '$ABCD$ es un cuadrado de lado $5\\text{ cm}$. En $\\overline{CD}$ se ubica $P$ tal que $CP = 3\\text{ cm}$, y se traza $\\overline{PH} \\perp \\overline{AP}$ ($H$ en la prolongación de $\\overline{AD}$). Calcule $DH$.',
+                                ans: { val: 0.8, unit: 'cm', label: 'DH' },
+                                p: {},
+                                chips: [{ l: 'Altura PD', v: R`5 - 3 = 2\text{ cm}`, c: '#ff9a00', onAt: 0 }, { l: 'Ecuación', v: R`2^2 = 5 \cdot DH`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`DH = 0{,}8\text{ cm}`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar ΔAPH', say: R`En el triángulo rectángulo $\triangle APH$, el segmento $PD = 2$ es la altura relativa a la hipotenusa $AH$.` },
+                                steps: [
+                                    { t: 'Hallar PD en el cuadrado', tex: [R`AD = CD = 5\text{ cm}`, R`PD = CD - CP = 5 - 3 = 2\text{ cm}`], say: R`Como el lado del cuadrado es $5\text{ cm}$ y $CP = 3\text{ cm}$, entonces $PD = 2\text{ cm}$.` },
+                                    { t: 'Reconocer el triángulo rectángulo', tex: [R`\triangle APH \text{ recto en } P,\quad \overline{PD} \perp \overline{AH}`], say: R`El segmento $PD$ es la altura relativa a la hipotenusa $AH$.` },
+                                    { t: 'Aplicar Teorema 2', tex: [R`PD^2 = AD \cdot DH \Rightarrow 2^2 = 5 \cdot DH`, R`4 = 5 \cdot DH`], say: R`Aplicamos $h^2 = m \cdot n$ con $h = 2$, $m = 5$ y $n = DH$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`DH = \dfrac{4}{5} = 0{,}8\text{ cm}`], say: R`¡Muy bien! El segmento $DH$ mide $0{,}8\text{ cm}$. 🎉` }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 't3',
+                        short: 'Teorema 3: Pitágoras',
+                        title: 'Teorema 3 · Teorema de Pitágoras (c² = a² + b²)',
+                        color: '#c6ff00',
+                        items: [
+                            {
+                                id: 'b2-t3-t', kind: 'rightMetric', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Teorema 3 · PDF pág. 7', emoji: '📘',
+                                stmt: 'Teorema de Pitágoras: En todo triángulo rectángulo, el cuadrado de la longitud de la hipotenusa es igual a la suma de los cuadrados de las longitudes de sus catetos ($c^2 = a^2 + b^2$).',
+                                p: { m: 3.6, n: 6.4, lbl: { b: 'b', a: 'a', h: '', m: '', n: '', c: 'c' }, focus: 'pitagoras' },
+                                chips: [{ l: 'Catetos', v: R`a,\ b`, c: '#0284c7', onAt: 0 }, { l: 'Hipotenusa', v: R`c \text{ (opuesta a } 90^\circ\text{)}`, c: '#ff2e93', onAt: 0 }, { l: 'Fórmula', v: R`c^2 = a^2 + b^2`, c: '#059669', onAt: 2 }],
+                                anim: { label: 'Sumar b² + a²', say: R`Si sumamos las dos fórmulas del Teorema 1 ($b^2 = mc$ y $a^2 = nc$), ¡nace directamente el Teorema de Pitágoras!` },
+                                steps: [
+                                    { t: 'Identificar catetos e hipotenusa', tex: [R`\text{Catetos: } a \text{ y } b \text{ (forman } 90^\circ\text{)}`, R`\text{Hipotenusa: } c \text{ (lado mayor)}`], say: R`La hipotenusa $c$ es siempre el lado opuesto al ángulo recto.` },
+                                    { t: 'Demostración desde el Teorema 1', tex: [R`b^2 + a^2 = m\cdot c + n\cdot c = (m + n)\cdot c = c \cdot c`], say: R`Sumando las ecuaciones del Teorema 1 y usando $m + n = c$, obtenemos $c^2$.` },
+                                    { t: 'Teorema de Pitágoras', final: true, tex: [R`c^2 = a^2 + b^2`], say: R`¡El teorema más famoso de la geometría! Úsalo siempre que conozcas 2 lados de un triángulo rectángulo. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t3-1', kind: 'projLine', tab: 'Ejemplo 1',
+                                tag: 'Teorema 3 · Proyección (PDF pág. 9 ej. 9)', emoji: '1️⃣',
+                                stmt: 'Un segmento $\\overline{AB}$ mide $17$. Las distancias de sus extremos $A$ y $B$ a una recta $L$ son $18$ y $10$ respectivamente. Calcule la proyección de $\\overline{AB}$ sobre la recta $L$.',
+                                ans: { val: 15, unit: 'u', label: 'x' },
+                                p: {},
+                                chips: [{ l: 'Cateto vertical', v: R`18 - 10 = 8`, c: '#ff9a00', onAt: 1 }, { l: 'Hipotenusa', v: R`AB = 17`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`x = 15`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Trazar paralela', say: R`Al trazar la paralela a $L$ por $B$, la proyección $x$ sube y forma un triángulo rectángulo de cateto $8$ e hipotenusa $17$.` },
+                                steps: [
+                                    { t: 'Trazar la paralela a L por B', tex: [R`\text{Trazamos } \overline{BH} \parallel L \Rightarrow BH = x`], say: R`Trasladamos la proyección $x$ hacia arriba formando un triángulo rectángulo.` },
+                                    { t: 'Hallar el cateto vertical', tex: [R`AH = 18 - 10 = 8,\qquad AB = 17`], say: R`La diferencia de alturas es $18 - 10 = 8$.` },
+                                    { t: 'Aplicar Pitágoras', tex: [R`x^2 + 8^2 = 17^2 \Rightarrow x^2 + 64 = 289`, R`x^2 = 225`], say: R`Restamos $289 - 64 = 225$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{225} = 15`], say: R`¡Excelente! La proyección de $\overline{AB}$ sobre $L$ mide $15$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t3-2', kind: 'trapRect', tab: 'Ejemplo 2',
+                                tag: 'Teorema 3 · Trapecio (PDF pág. 9 ej. 10)', emoji: '2️⃣',
+                                stmt: 'En un trapecio rectángulo de bases $8$ y $20$, y altura $5$, calcule la longitud del lado inclinado $x$.',
+                                ans: { val: 13, unit: 'u', label: 'x' },
+                                p: {},
+                                chips: [{ l: 'Catetos', v: R`5 \text{ y } 12`, c: '#0284c7', onAt: 1 }, { l: 'Pitágoras', v: R`x^2 = 5^2 + 12^2`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 13`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Bajar altura', say: R`Al bajar la altura desde el vértice superior derecho, dividimos el trapecio en un rectángulo y un triángulo rectángulo $5-12-13$.` },
+                                steps: [
+                                    { t: 'Bajar la altura', tex: [R`\text{Dividimos el trapecio en un rectángulo y un } \triangle \text{ rectángulo}`], say: R`Trazamos la perpendicular desde la esquina superior derecha hacia la base mayor.` },
+                                    { t: 'Determinar los catetos', tex: [R`\text{Altura} = 5,\qquad \text{Base} = 20 - 8 = 12`], say: R`La base del triángulo rectángulo es la diferencia de bases: $20 - 8 = 12$.` },
+                                    { t: 'Aplicar Pitágoras', tex: [R`x^2 = 5^2 + 12^2 = 25 + 144 = 169`], say: R`Sumamos $25 + 144 = 169$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{169} = 13`], say: R`¡Perfecto! El lado inclinado $x$ mide $13$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t3-3', kind: 'quadRight', tab: 'Ejemplo 3',
+                                tag: 'Teorema 3 · Cuadrilátero (PDF pág. 10 ej. 12)', emoji: '3️⃣',
+                                stmt: 'En el cuadrilátero mostrado con dos ángulos rectos opuestos, tres lados miden $15$, $20$ y $24$. Calcule el cuarto lado $x$.',
+                                ans: { val: 7, unit: 'u', label: 'x' },
+                                p: {},
+                                chips: [{ l: 'Diagonal d', v: R`d = 25`, c: '#ff9a00', onAt: 1 }, { l: '2.º Pitágoras', v: R`x^2 + 24^2 = 25^2`, c: '#ff2e93', onAt: 2 }, { l: 'Respuesta', v: R`x = 7`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Trazar diagonal', say: R`La diagonal $d$ es la hipotenusa común de los dos triángulos rectángulos.` },
+                                steps: [
+                                    { t: 'Trazar la diagonal d', tex: [R`\text{Unimos los vértices no rectos formando dos } \triangle \text{ rectángulos}`], say: R`La diagonal $d$ sirve como puente: es la hipotenusa de ambos triángulos.` },
+                                    { t: 'Pitágoras en el primer triángulo', tex: [R`d^2 = 15^2 + 20^2 = 225 + 400 = 625 \Rightarrow d = 25`], say: R`Con los catetos $15$ y $20$, hallamos la diagonal $d = 25$.` },
+                                    { t: 'Pitágoras en el segundo triángulo', tex: [R`x^2 + 24^2 = 25^2 \Rightarrow x^2 + 576 = 625`, R`x^2 = 49`], say: R`Ahora usamos $d = 25$ y el cateto $24$ para hallar $x$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \sqrt{49} = 7`], say: R`¡Genial! El cuarto lado $x$ mide $7$. 🎉` }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 't4',
+                        short: 'Teorema 4: Producto',
+                        title: 'Teorema 4 · Producto de catetos (a·b = c·h)',
+                        color: '#ffb800',
+                        items: [
+                            {
+                                id: 'b2-t4-t', kind: 'rightMetric', isTheory: true, tab: '📘 Explicación',
+                                tag: 'Teorema 4 · PDF pág. 7', emoji: '📘',
+                                stmt: 'El producto de las longitudes de los catetos es igual al producto de la hipotenusa por la altura relativa a ella ($a \\cdot b = c \\cdot h$).',
+                                p: { m: 3.6, n: 6.4, lbl: { b: 'b', a: 'a', h: 'h', m: '', n: '', c: 'c' }, focus: 'producto' },
+                                chips: [{ l: 'Área (catetos)', v: R`S = \frac{a \cdot b}{2}`, c: '#0284c7', onAt: 0 }, { l: 'Área (base c)', v: R`S = \frac{c \cdot h}{2}`, c: '#ff9a00', onAt: 1 }, { l: 'Fórmula', v: R`a \cdot b = c \cdot h`, c: '#059669', onAt: 2 }],
+                                anim: { label: 'Comparar áreas', say: R`Dos formas de calcular la misma área: $\tfrac{a\cdot b}{2} = \tfrac{c\cdot h}{2}$. Al cancelar el $2$, queda $a\cdot b = c\cdot h$.` },
+                                steps: [
+                                    { t: 'Área usando los catetos', tex: [R`\text{Área}(\triangle ABC) = \dfrac{a \cdot b}{2}`], say: R`En un triángulo rectángulo, un cateto es base y el otro es altura.` },
+                                    { t: 'Área usando la hipotenusa y su altura', tex: [R`\text{Área}(\triangle ABC) = \dfrac{c \cdot h}{2}`], say: R`Pero también podemos tomar la hipotenusa $c$ como base y $h$ como altura.` },
+                                    { t: 'Igualamos ambas expresiones', final: true, tex: [R`\dfrac{a \cdot b}{2} = \dfrac{c \cdot h}{2} \Rightarrow a \cdot b = c \cdot h`], say: R`¡Así de simple! El producto de catetos siempre iguala a hipotenusa por altura. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t4-1', kind: 'rightMetric', tab: 'Ejemplo 1',
+                                tag: 'Teorema 4 · PDF pág. 8 ej. 3', emoji: '1️⃣',
+                                stmt: 'En un triángulo rectángulo de catetos $15$ y $20$, calcule la altura $x$ relativa a la hipotenusa.',
+                                ans: { val: 12, unit: 'u', label: 'x' },
+                                p: { m: 9, n: 16, lbl: { b: '15', a: '20', h: 'x', m: '', n: '', c: '25' }, focus: 'producto' },
+                                chips: [{ l: 'Hipotenusa c', v: R`c = 25`, c: '#ff9a00', onAt: 0 }, { l: 'Teorema 4', v: R`15 \cdot 20 = 25 \cdot x`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`x = 12`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar a·b = c·x', say: R`Primero hallamos la hipotenusa ($25$) y luego aplicamos $15 \times 20 = 25 \times x$.` },
+                                steps: [
+                                    { t: 'Hallar la hipotenusa por Pitágoras', tex: [R`c^2 = 15^2 + 20^2 = 225 + 400 = 625 \Rightarrow c = 25`], say: R`Como necesitamos $c$, aplicamos Pitágoras: $c = 25$.` },
+                                    { t: 'Aplicar Teorema 4', tex: [R`a \cdot b = c \cdot x \Rightarrow 15 \cdot 20 = 25 \cdot x`], say: R`Producto de catetos igual a hipotenusa por altura.` },
+                                    { t: 'Operar', tex: [R`300 = 25x`], say: R`$15 \times 20 = 300$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`x = \dfrac{300}{25} = 12`], say: R`¡Excelente! La altura $x$ mide $12$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t4-2', kind: 'rightMetric', tab: 'Ejemplo 2',
+                                tag: 'Teorema 4 · PDF pág. 12 ej. 7', emoji: '2️⃣',
+                                stmt: 'En un triángulo rectángulo de catetos $6$ y $8$, calcule la altura $h$ relativa a la hipotenusa.',
+                                ans: { val: 4.8, unit: 'u', label: 'h' },
+                                p: { m: 3.6, n: 6.4, lbl: { b: '6', a: '8', h: 'h', m: '', n: '', c: '10' }, focus: 'producto' },
+                                chips: [{ l: 'Hipotenusa c', v: R`c = 10`, c: '#ff9a00', onAt: 0 }, { l: 'Teorema 4', v: R`6 \cdot 8 = 10 \cdot h`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`h = 4{,}8`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar 6·8 = 10·h', say: R`El clásico triángulo $6-8-10$: $6 \times 8 = 48$, dividido entre $10$ da $4{,}8$.` },
+                                steps: [
+                                    { t: 'Hallar la hipotenusa', tex: [R`c^2 = 6^2 + 8^2 = 36 + 64 = 100 \Rightarrow c = 10`], say: R`Por Pitágoras, la hipotenusa mide $10$.` },
+                                    { t: 'Aplicar Teorema 4', tex: [R`6 \cdot 8 = 10 \cdot h`], say: R`Igualamos el producto de catetos con $10 \cdot h$.` },
+                                    { t: 'Operar', tex: [R`48 = 10h`], say: R`Dividir entre $10$ solo corre la coma un lugar.` },
+                                    { t: 'Respuesta', final: true, tex: [R`h = \dfrac{48}{10} = 4{,}8`], say: R`¡Muy bien! La altura $h$ mide $4{,}8$. 🎉` }
+                                ]
+                            },
+                            {
+                                id: 'b2-t4-3', kind: 'rightMetric', tab: 'Ejemplo 3',
+                                tag: 'Teorema 4 · PDF pág. 11 ej. 4', emoji: '3️⃣',
+                                stmt: 'En un triángulo rectángulo de catetos $7$ y $24$, calcule la altura $h$ relativa a la hipotenusa.',
+                                ans: { val: 6.72, unit: 'u', label: 'h' },
+                                p: { m: 1.96, n: 23.04, lbl: { b: '7', a: '24', h: 'h', m: '', n: '', c: '25' }, focus: 'producto' },
+                                chips: [{ l: 'Hipotenusa c', v: R`c = 25`, c: '#ff9a00', onAt: 0 }, { l: 'Teorema 4', v: R`7 \cdot 24 = 25 \cdot h`, c: '#ff2e93', onAt: 1 }, { l: 'Respuesta', v: R`h = 6{,}72`, c: '#059669', onAt: 3 }],
+                                anim: { label: 'Resaltar 7·24 = 25·h', say: R`Triángulo pitagórico $7-24-25$: $7 \times 24 = 168$, dividido entre $25$ da $6{,}72$.` },
+                                steps: [
+                                    { t: 'Hallar la hipotenusa', tex: [R`c^2 = 7^2 + 24^2 = 49 + 576 = 625 \Rightarrow c = 25`], say: R`La hipotenusa del triángulo $7-24-25$ es $25$.` },
+                                    { t: 'Aplicar Teorema 4', tex: [R`7 \cdot 24 = 25 \cdot h`], say: R`Aplicamos el producto de catetos igual a hipotenusa por altura.` },
+                                    { t: 'Operar', tex: [R`168 = 25h`], say: R`$7 \times 24 = 168$.` },
+                                    { t: 'Respuesta', final: true, tex: [R`h = \dfrac{168}{25} = 6{,}72`], say: R`¡Genial! La altura $h$ mide $6{,}72$. 🎉` }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 7. MOTOR GRÁFICO SVG DE ALTA PRECISIÓN (viewBox 560x350)
+        // =========================================================================
+        const DEG = Math.PI / 180;
+        const pt = (cx, cy, r, a) => [cx + r * Math.cos(a * DEG), cy - r * Math.sin(a * DEG)];
+        const angOf = (x0, y0, x1, y1) => Math.atan2(-(y1 - y0), x1 - x0) / DEG;
+        const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const arcD = (cx, cy, r, a0, a1) => {
+            let d = a1 - a0;
+            while (d < 0) d += 360;
+            while (d >= 360) d -= 360;
+            const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a0 + d);
+            return `M ${x0} ${y0} A ${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1}`;
+        };
+        const NEON = { cyan: '#0284c7', mag: '#ff2e93', yel: '#ffd000', em: '#059669', cor: '#ea580c', vio: '#7c3aed', ink: '#1e1b4b', org: '#f59e0b' };
+
+        // Construye coordenadas exactas [A, B, C] desde 3 lados [c=AB, a=BC, b=AC] con AC horizontal
+        const solveTri = (c, a, b, xA, yBase, scale) => {
+            const cosA = (b * b + c * c - a * a) / (2 * b * c);
+            const sinA = Math.sqrt(Math.max(0.01, 1 - cosA * cosA));
+            const A = [xA, yBase];
+            const C = [xA + b * scale, yBase];
+            const B = [xA + c * cosA * scale, yBase - c * sinA * scale];
+            return [A, B, C];
+        };
+
+        const useAnim = (ms = 1800) => {
+            const [t, setT] = useState(null); const raf = useRef(null);
+            useEffect(() => () => cancelAnimationFrame(raf.current), []);
+            const play = useCallback(() => {
+                cancelAnimationFrame(raf.current); const t0 = performance.now();
+                const tick = (now) => { const k = Math.min(1, (now - t0) / ms); setT(k); if (k < 1) raf.current = requestAnimationFrame(tick); };
+                raf.current = requestAnimationFrame(tick);
+            }, [ms]);
+            const stop = useCallback(() => { cancelAnimationFrame(raf.current); setT(null); }, []);
+            return [t, play, stop];
+        };
+
+        const GeoBox = ({ w = 560, h = 350, children, label }) => (
+            <div className="viz-box relative" style={{ '--ar': `${w} / ${h}` }}>
+                <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={label}>
+                    <defs>
+                        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        <linearGradient id="gTri1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#e0f2fe" /><stop offset="100%" stopColor="#bae6fd" /></linearGradient>
+                        <linearGradient id="gTri2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fce7f3" /><stop offset="100%" stopColor="#fbcfe8" /></linearGradient>
+                        <linearGradient id="gYel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fef9c3" /><stop offset="100%" stopColor="#fde047" /></linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width={w - 4} height={h - 4} rx="22" fill="#fbf7ff" stroke="#ede9fe" strokeWidth="3" />
+                    {children}
+                </svg>
+            </div>
+        );
+
+        const Lbl = ({ x, y, children, color = NEON.ink, size = 18, anchor = 'middle', className = '' }) => (
+            <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={size} fill={color} stroke="#ffffff" strokeWidth={size * 0.32} strokeLinejoin="round" className={className}>{children}</text>
+        );
+        const Dot = ({ x, y, color = NEON.ink, r = 4.5 }) => <circle cx={x} cy={y} r={r} fill={color} stroke="#fff" strokeWidth={2} />;
+        const Seg = ({ a, b, color = NEON.ink, w = 3.5, dash, className = '' }) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} className={`geo-t ${className}`} />;
+        const SideLbl = ({ a, b, off = 20, children, color = NEON.ink, size = 17 }) => {
+            if (!children) return null;
+            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+            return <Lbl x={mx - dy / L * off} y={my + dx / L * off} color={color} size={size}>{children}</Lbl>;
+        };
+        const RightMark = ({ v, a0, a1, s = 14, color = NEON.ink }) => {
+            const p1 = pt(v[0], v[1], s, a0), p3 = pt(v[0], v[1], s, a1);
+            const p2 = [p1[0] + p3[0] - v[0], p1[1] + p3[1] - v[1]];
+            return <path className="geo-in" d={`M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} L ${v[0]} ${v[1]} Z`} fill={NEON.yel} stroke={color} strokeWidth={2.2} />;
+        };
+        const AngleArc = ({ v, p1, p2, r = 28, color = NEON.vio, label, size = 15 }) => {
+            if (!label) return null;
+            let a1 = angOf(v[0], v[1], p1[0], p1[1]);
+            let a2 = angOf(v[0], v[1], p2[0], p2[1]);
+            let diff = a2 - a1;
+            while (diff < -180) diff += 360;
+            while (diff > 180) diff -= 360;
+            const start = diff >= 0 ? a1 : a2;
+            const end = diff >= 0 ? a1 + diff : a2 - diff;
+            const mid = (start + end) / 2;
+            const [lx, ly] = pt(v[0], v[1], r + 18, mid);
+            return (
+                <g className="geo-in">
+                    <path d={arcD(v[0], v[1], r, start, end)} fill="none" stroke={color} strokeWidth={3} />
+                    <Lbl x={lx} y={ly} color={color} size={size}>{label}</Lbl>
+                </g>
+            );
+        };
+        const Badge = ({ x, y, children, color = NEON.mag, size = 19 }) => {
+            const w = String(children).length * size * 0.56 + 26, h = size * 1.7;
+            return (
+                <g className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                    <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#ffffff" stroke={color} strokeWidth={3} filter="url(#soft)" />
+                    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={size} fill={color}>{children}</text>
+                </g>
+            );
+        };
+
+        // ---------- Reto interactivo ----------
+        const Reto = ({ item, say }) => {
+            const [v, setV] = useState(''); const [res, setRes] = useState(null);
+            const check = () => {
+                const n = parseFloat(v.replace(',', '.').replace(/\s/g, ''));
+                const ok = !isNaN(n) && Math.abs(n - item.ans.val) < 1e-6;
+                setRes(ok); sfx(ok ? 'success' : 'pop-reverse');
+                const fmtVal = String(item.ans.val).replace('.', ',');
+                say(ok ? R`¡Correcto! $${item.ans.label} = ${fmtVal}${item.ans.unit ? '\\text{ ' + item.ans.unit + '}' : ''}$. ¡Excelente trabajo! 👏` : R`Revisa los datos y la fórmula del paso anterior. ¡Tú puedes, inténtalo otra vez! 💪`);
+            };
+            return (
+                <div className="rounded-2xl bg-white border-2 border-slate-200 shadow-sm p-2 flex flex-wrap items-center gap-2">
+                    <span className="font-black text-[#7c3aed] text-xs uppercase tracking-wider">🎯 Reto</span>
+                    <span className="flex items-center gap-1.5 m-scene">
+                        <Tex tex={`${item.ans.label} =`} />
+                        <input value={v} onChange={(e) => { setV(e.target.value); setRes(null); }} onKeyDown={(e) => { if (e.key === 'Enter' && v.trim()) check(); }} inputMode="decimal" placeholder="?"
+                            className="reto-input w-20 rounded-xl border-[3px] border-[#c4b5fd] focus:border-[#ff2e93] outline-none text-center font-black text-lg text-slate-900 bg-[#faf5ff]" />
+                        {item.ans.unit && <span className="font-black text-slate-700 text-sm">{item.ans.unit}</span>}
+                    </span>
+                    <BigBtn kind="lime" small onClick={check} disabled={!v.trim()}>✔ Comprobar</BigBtn>
+                    {res !== null && <span className={`font-black text-sm animate-popIn ${res ? 'text-emerald-600' : 'text-rose-600 animate-shake'}`}>{res ? '✅ ¡Correcto!' : '❌ Intenta otra vez'}</span>}
+                </div>
+            );
+        };
+
+        // ---------- Contenedor común de escenas ----------
+        const GeoScene = ({ item, step, say, render }) => {
+            const [aux, setAux] = useState(true);
+            const [open, setOpen] = useState(false);
+            const [t, play, stop] = useAnim(1800);
+            useEffect(() => { stop(); }, [step, item.id]);
+            const fin = step >= item.steps.length - 1;
+            const e = t === null ? null : ease(t);
+            return (
+                <div className="scene-h relative flex flex-col gap-2 min-h-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                        <div className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#7c3aed]">{item.tag}</div>
+                        <span className="text-[11px] sm:text-xs font-black text-slate-500">{fin ? '✨ Completado' : `Paso ${step + 1} de ${item.steps.length}`}</span>
+                    </div>
+                    <GeoBox label={item.tag}>{render({ step, aux, e, fin })}</GeoBox>
+                    <div className="flex flex-wrap gap-1.5 items-stretch">
+                        {item.chips.map((c, i) => <Stat key={i} label={c.l} color={c.c} className={step >= c.onAt ? 'animate-popIn' : 'opacity-65'} value={step >= c.onAt ? <span className="m-inline"><Tex tex={c.v} /></span> : '?'} />)}
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                            <BigBtn kind="cool" small onClick={() => { sfx('pop'); setAux(a => !a); }}>📐 {aux ? 'Ocultar trazos' : 'Ver trazos'}</BigBtn>
+                            {item.anim && <BigBtn kind="hot" small onClick={() => { sfx('swoosh'); play(); say(item.anim.say); }}>▶ {item.anim.label}</BigBtn>}
+                            {t !== null && <BigBtn kind="light" small onClick={() => { sfx('pop-reverse'); stop(); }}>↺</BigBtn>}
+                            {item.ans && <BigBtn kind={open ? 'violet' : 'lime'} small onClick={() => { sfx('pop'); setOpen(o => !o); }}>🎯 Reto</BigBtn>}
+                        </div>
+                    </div>
+                    {open && item.ans && <Reto item={item} say={say} />}
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 8. ESCENAS SVG EXACTAS
+        // =========================================================================
+
+        // 8.1 Par de triángulos semejantes (AA, LAL, LLL)
+        const SceneSimPair = ({ item, step, say }) => {
+            const p = item.p;
+            // Escala visual exacta preservando proporciones reales de cada triángulo
+            const max1 = Math.max(...p.s1), max2 = Math.max(...p.s2);
+            const sc1 = 155 / max1, sc2 = 205 / max2;
+            const [A, B, C] = solveTri(p.s1[0], p.s1[1], p.s1[2], 35, 290, sc1);
+            const [P, Q, R] = solveTri(p.s2[0], p.s2[1], p.s2[2], 295, 290, sc2);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => {
+                const pulse = e !== null ? 1 + 0.06 * Math.sin(e * Math.PI) : 1;
+                const hl = (idx) => (aux && step >= 1 && (!p.hlPairs || p.hlPairs.includes(idx)));
+                return (
+                    <g>
+                        <g transform={`translate(${(A[0]+C[0])/2} ${250}) scale(${pulse}) translate(${-(A[0]+C[0])/2} ${-250})`}>
+                            <polygon points={`${A} ${B} ${C}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                            {hl(0) && <Seg a={A} b={B} color={NEON.mag} w={5.5} />}
+                            {hl(1) && <Seg a={B} b={C} color={NEON.vio} w={5.5} />}
+                            {hl(2) && <Seg a={A} b={C} color={NEON.em} w={5.5} />}
+                            {aux && <AngleArc v={A} p1={C} p2={B} r={26} color={NEON.mag} label={p.ang1[0]} />}
+                            {aux && <AngleArc v={B} p1={A} p2={C} r={26} color={NEON.vio} label={p.ang1[1]} />}
+                            {aux && <AngleArc v={C} p1={B} p2={A} r={26} color={NEON.em} label={p.ang1[2]} />}
+                            <SideLbl a={A} b={B} off={-20} color={hl(0) ? NEON.mag : NEON.ink}>{p.labels1[0]}</SideLbl>
+                            <SideLbl a={B} b={C} off={-20} color={hl(1) ? NEON.vio : NEON.ink}>{p.labels1[1]}</SideLbl>
+                            <SideLbl a={A} b={C} off={22} color={hl(2) ? NEON.em : NEON.ink}>{p.labels1[2]}</SideLbl>
+                            {[A, B, C].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={NEON.cyan} />)}
+                            <Lbl x={A[0] - 14} y={A[1] + 10}>{p.v1[0]}</Lbl>
+                            <Lbl x={B[0]} y={B[1] - 18}>{p.v1[1]}</Lbl>
+                            <Lbl x={C[0] + 14} y={C[1] + 10}>{p.v1[2]}</Lbl>
+                        </g>
+                        <Lbl x={252} y={195} size={34} color={NEON.mag}>~</Lbl>
+                        <g transform={`translate(${(P[0]+R[0])/2} ${250}) scale(${pulse}) translate(${-(P[0]+R[0])/2} ${-250})`}>
+                            <polygon points={`${P} ${Q} ${R}`} fill="url(#gTri2)" stroke={NEON.mag} strokeWidth={3.5} strokeLinejoin="round" />
+                            {hl(0) && <Seg a={P} b={Q} color={NEON.mag} w={5.5} />}
+                            {hl(1) && <Seg a={Q} b={R} color={NEON.vio} w={5.5} />}
+                            {hl(2) && <Seg a={P} b={R} color={NEON.em} w={5.5} />}
+                            {aux && <AngleArc v={P} p1={R} p2={Q} r={28} color={NEON.mag} label={p.ang2[0]} />}
+                            {aux && <AngleArc v={Q} p1={P} p2={R} r={28} color={NEON.vio} label={p.ang2[1]} />}
+                            {aux && <AngleArc v={R} p1={Q} p2={P} r={28} color={NEON.em} label={p.ang2[2]} />}
+                            <SideLbl a={P} b={Q} off={-20} color={hl(0) ? NEON.mag : NEON.ink}>{p.labels2[0]}</SideLbl>
+                            <SideLbl a={Q} b={R} off={-20} color={hl(1) ? NEON.vio : NEON.ink}>{p.labels2[1]}</SideLbl>
+                            <SideLbl a={P} b={R} off={22} color={hl(2) ? NEON.em : NEON.ink}>{p.labels2[2]}</SideLbl>
+                            {[P, Q, R].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={NEON.mag} />)}
+                            <Lbl x={P[0] - 14} y={P[1] + 10}>{p.v2[0]}</Lbl>
+                            <Lbl x={Q[0]} y={Q[1] - 18}>{p.v2[1]}</Lbl>
+                            <Lbl x={R[0] + 14} y={R[1] + 10}>{p.v2[2]}</Lbl>
+                        </g>
+                        {fin && item.ans && <Badge x={280} y={42}>{`${item.ans.label} = ${item.ans.val}${item.ans.unit ? ' ' + item.ans.unit : ''}`}</Badge>}
+                    </g>
+                );
+            }} />;
+        };
+
+        // 8.2 Triángulo con paralela interna (AA Ej 2 y LAL Ej 2)
+        const SceneSimParallel = ({ item, step, say }) => {
+            const p = item.p;
+            const T = [225, 48], L = [90, 300], Rg = [470, 300];
+            const P = [T[0] + (L[0] - T[0]) * p.ratio, T[1] + (L[1] - T[1]) * p.ratio];
+            const Q = [T[0] + (Rg[0] - T[0]) * p.ratio, T[1] + (Rg[1] - T[1]) * p.ratio];
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => {
+                const dy = e === null ? 0 : -24 * Math.sin(e * Math.PI);
+                return (
+                    <g>
+                        <polygon points={`${T} ${L} ${Rg}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                        <g transform={`translate(0 ${dy})`}>
+                            <polygon points={`${T} ${P} ${Q}`} fill="url(#gTri2)" fillOpacity={0.85} stroke={NEON.mag} strokeWidth={3.5} strokeLinejoin="round" />
+                            <SideLbl a={P} b={Q} off={18} color={NEON.mag}>{p.midLbl}</SideLbl>
+                            {aux && p.showAng && <AngleArc v={P} p1={Q} p2={T} r={22} color={NEON.vio} label="α°" size={14} />}
+                            {aux && p.showAng && <AngleArc v={Q} p1={T} p2={P} r={22} color={NEON.em} label="θ°" size={14} />}
+                            {aux && p.showTopAng && <AngleArc v={T} p1={P} p2={Q} r={28} color={NEON.mag} label="θ°" size={15} />}
+                        </g>
+                        {aux && p.showAng && <AngleArc v={L} p1={Rg} p2={T} r={30} color={NEON.vio} label="α°" size={15} />}
+                        {aux && p.showAng && <AngleArc v={Rg} p1={T} p2={L} r={30} color={NEON.em} label="θ°" size={15} />}
+                        <SideLbl a={T} b={P} off={-20} color={NEON.mag}>{p.topLbl}</SideLbl>
+                        <SideLbl a={P} b={L} off={-20} color={NEON.ink}>{p.botLbl}</SideLbl>
+                        {p.topLblR && <SideLbl a={T} b={Q} off={-20} color={NEON.mag}>{p.topLblR}</SideLbl>}
+                        {p.botLblR && <SideLbl a={Q} b={Rg} off={-20} color={NEON.ink}>{p.botLblR}</SideLbl>}
+                        <SideLbl a={L} b={Rg} off={24} color={NEON.cyan}>{p.baseLbl}</SideLbl>
+                        {[T, L, Rg, P, Q].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i > 2 ? NEON.mag : NEON.cyan} />)}
+                        <Lbl x={T[0]} y={T[1] - 18}>{p.vTop}</Lbl><Lbl x={L[0] - 16} y={L[1] + 8}>{p.vL}</Lbl><Lbl x={Rg[0] + 16} y={Rg[1] + 8}>{p.vR}</Lbl>
+                        <Lbl x={P[0] - 18} y={P[1]}>{p.vP}</Lbl><Lbl x={Q[0] + 18} y={Q[1]}>{p.vQ}</Lbl>
+                        {fin && <Badge x={430} y={62}>{`${item.ans.label} = ${item.ans.val}`}</Badge>}
+                    </g>
+                );
+            }} />;
+        };
+
+        // 8.3 Triángulos opuestos por el vértice "corbatita" (AA Ej 3 y LAL Ej 3)
+        const SceneSimBowtie = ({ item, step, say }) => {
+            const p = item.p;
+            const O = [245, 148];
+            const A = [155, 52], B = [310, 52];
+            const k = 1.65;
+            const C = [O[0] + (O[0] - A[0]) * k, O[1] + (O[1] - A[1]) * k];
+            const D = [O[0] + (O[0] - B[0]) * k, O[1] + (O[1] - B[1]) * k];
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => {
+                const rot = e === null ? 0 : 180 * Math.sin(e * Math.PI);
+                return (
+                    <g>
+                        <polygon points={`${O} ${D} ${C}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                        <g transform={`rotate(${rot} ${O[0]} ${O[1]})`}>
+                            <polygon points={`${O} ${A} ${B}`} fill="url(#gTri2)" fillOpacity={0.9} stroke={NEON.mag} strokeWidth={3.5} strokeLinejoin="round" />
+                        </g>
+                        {aux && <AngleArc v={O} p1={B} p2={A} r={24} color={NEON.vio} label="β°" size={14} />}
+                        {aux && <AngleArc v={O} p1={D} p2={C} r={26} color={NEON.vio} label="β°" size={14} />}
+                        {aux && p.showTheta && <AngleArc v={B} p1={A} p2={O} r={24} color={NEON.em} label="θ°" size={15} />}
+                        {aux && p.showTheta && <AngleArc v={D} p1={O} p2={C} r={28} color={NEON.em} label="θ°" size={15} />}
+                        <SideLbl a={A} b={B} off={-18} color={NEON.mag}>{p.topBase}</SideLbl>
+                        <SideLbl a={D} b={C} off={22} color={NEON.cyan}>{p.botBase}</SideLbl>
+                        <SideLbl a={A} b={O} off={18} color={NEON.ink}>{p.topSide}</SideLbl>
+                        {p.topSideR && <SideLbl a={B} b={O} off={-18} color={NEON.ink}>{p.topSideR}</SideLbl>}
+                        <SideLbl a={O} b={C} off={-20} color={NEON.ink}>{p.botSide}</SideLbl>
+                        {p.botSideR && <SideLbl a={O} b={D} off={20} color={NEON.ink}>{p.botSideR}</SideLbl>}
+                        {[A, B, O, D, C].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i === 2 ? NEON.vio : i < 2 ? NEON.mag : NEON.cyan} />)}
+                        <Lbl x={A[0] - 16} y={A[1]}>{p.v[0]}</Lbl><Lbl x={B[0] + 16} y={B[1]}>{p.v[1]}</Lbl>
+                        <Lbl x={O[0] + 22} y={O[1]}>{p.v[2]}</Lbl>
+                        <Lbl x={D[0] - 16} y={D[1] + 8}>{p.v[3]}</Lbl><Lbl x={C[0] + 16} y={C[1] + 8}>{p.v[4]}</Lbl>
+                        {fin && <Badge x={450} y={62}>{`${item.ans.label} = ${item.ans.val}`}</Badge>}
+                    </g>
+                );
+            }} />;
+        };
+
+        // 8.4 Triángulo rectángulo exacto con altura relativa a la hipotenusa (Teoremas 1, 2, 3, 4)
+        const SceneRightMetric = ({ item, step, say }) => {
+            const { m, n, lbl, focus, showSemi } = item.p;
+            const c = m + n, h = Math.sqrt(m * n);
+            const sc = Math.min(430 / c, 195 / h);
+            const xA = (560 - c * sc) / 2, yBase = 278;
+            const A = [xA, yBase], B = [xA + c * sc, yBase], H = [xA + m * sc, yBase], C = [xA + m * sc, yBase - h * sc];
+            const aCA = angOf(C[0], C[1], A[0], A[1]), aCB = angOf(C[0], C[1], B[0], B[1]);
+            const showH = focus !== 'pitagoras';
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => {
+                const pulse = e !== null ? 0.4 + 0.5 * Math.sin(e * Math.PI) : 0.25;
+                return (
+                    <g>
+                        {showSemi && aux && <path d={`M ${A[0]} ${A[1]} A ${(c*sc)/2} ${(c*sc)/2} 0 0 1 ${B[0]} ${B[1]}`} fill="none" stroke="#c4b5fd" strokeWidth={2.5} strokeDasharray="7 6" />}
+                        <polygon points={`${A} ${C} ${B}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                        {aux && focus === 'cateto-a' && <polygon points={`${H} ${C} ${B}`} fill="url(#gYel)" fillOpacity={pulse} />}
+                        {aux && focus === 'cateto' && <polygon points={`${A} ${C} ${H}`} fill="url(#gYel)" fillOpacity={pulse} />}
+                        {aux && focus === 'altura' && <Seg a={C} b={H} color={NEON.mag} w={6} />}
+                        {showH && <Seg a={C} b={H} color={focus === 'altura' || focus === 'producto' ? NEON.mag : NEON.vio} w={4} />}
+                        {focus === 'cateto-a' && <Seg a={C} b={B} color={NEON.mag} w={5.5} />}
+                        {focus === 'cateto' && <Seg a={A} b={C} color={NEON.mag} w={5.5} />}
+                        {focus === 'producto' && aux && <><Seg a={A} b={C} color={NEON.cyan} w={5} /><Seg a={C} b={B} color={NEON.cyan} w={5} /></>}
+                        <RightMark v={C} a0={aCB} a1={aCA} s={15} />
+                        {showH && <RightMark v={H} a0={0} a1={90} s={13} />}
+                        <SideLbl a={A} b={C} off={-22} color={NEON.ink}>{lbl.b}</SideLbl>
+                        <SideLbl a={C} b={B} off={-22} color={focus === 'cateto-a' ? NEON.mag : NEON.ink}>{lbl.a}</SideLbl>
+                        {showH && <Lbl x={H[0] + 18} y={(C[1] + H[1]) / 2} color={NEON.mag} size={18}>{lbl.h}</Lbl>}
+                        {lbl.m && <Lbl x={(A[0] + H[0]) / 2} y={yBase + 22} color={NEON.vio} size={17}>{lbl.m}</Lbl>}
+                        {lbl.n && <Lbl x={(H[0] + B[0]) / 2} y={yBase + 22} color={NEON.cor} size={17}>{lbl.n}</Lbl>}
+                        {lbl.c && (
+                            <g>
+                                <Seg a={[A[0], yBase + (lbl.m || lbl.n ? 44 : 24)]} b={[B[0], yBase + (lbl.m || lbl.n ? 44 : 24)]} color={NEON.em} w={2.5} />
+                                <Lbl x={(A[0] + B[0]) / 2} y={yBase + (lbl.m || lbl.n ? 44 : 24)} color={NEON.em} size={17}>{lbl.c}</Lbl>
+                            </g>
+                        )}
+                        {[A, B, C].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i === 2 ? NEON.mag : NEON.cyan} />)}
+                        {showH && <Dot x={H[0]} y={H[1]} color={NEON.vio} r={4} />}
+                        <Lbl x={A[0] - 16} y={A[1] + 6}>A</Lbl><Lbl x={B[0] + 16} y={B[1] + 6}>B</Lbl><Lbl x={C[0]} y={C[1] - 18}>C</Lbl>
+                        {showH && <Lbl x={H[0]} y={yBase + (lbl.m || lbl.n ? -14 : 20)} size={15} color={NEON.vio}>H</Lbl>}
+                        {fin && item.ans && <Badge x={455} y={48}>{`${item.ans.label} = ${String(item.ans.val).replace('.', ',')}`}</Badge>}
+                    </g>
+                );
+            }} />;
+        };
+
+        // 8.5 Rectángulo con triángulo rectángulo inscrito (T1 Ej 3: 9, 16, x=15)
+        const SceneRectMetric = ({ item, step, say }) => {
+            const sc = 16, x0 = 80, y0 = 68, W = 25 * sc, H = 14 * sc;
+            const B = [x0, y0], C = [x0 + W, y0], A = [x0, y0 + H], D = [x0 + W, y0 + H];
+            const P = [x0 + 9 * sc, y0 + H - 12 * sc], M = [x0 + 9 * sc, y0], N = [x0 + 9 * sc, y0 + H];
+            const aPA = angOf(P[0], P[1], A[0], A[1]), aPD = angOf(P[0], P[1], D[0], D[1]);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <rect x={x0} y={y0} width={W} height={H} fill="#f8fafc" stroke={NEON.cyan} strokeWidth={3.5} rx={3} />
+                    <polygon points={`${A} ${P} ${D}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                    <Seg a={A} b={P} color={NEON.mag} w={5.5} />
+                    <Seg a={P} b={M} color={NEON.vio} w={3} />
+                    {aux && step >= 1 && <Seg a={P} b={N} color={NEON.vio} w={3} dash="6 5" />}
+                    <RightMark v={B} a0={-90} a1={0} s={12} /><RightMark v={C} a0={180} a1={270} s={12} />
+                    <RightMark v={A} a0={0} a1={90} s={12} /><RightMark v={D} a0={90} a1={180} s={12} />
+                    <RightMark v={M} a0={-90} a1={0} s={12} />
+                    <RightMark v={P} a0={aPD} a1={aPA} s={14} />
+                    {aux && step >= 1 && <RightMark v={N} a0={0} a1={90} s={12} />}
+                    <Lbl x={(B[0] + M[0]) / 2} y={y0 - 18} color={NEON.vio}>9</Lbl>
+                    <Lbl x={(M[0] + C[0]) / 2} y={y0 - 18} color={NEON.cor}>16</Lbl>
+                    {aux && step >= 1 && <Lbl x={(A[0] + N[0]) / 2} y={y0 + H + 20} color={NEON.vio}>m = 9</Lbl>}
+                    {aux && step >= 0 && <Lbl x={(A[0] + D[0]) / 2} y={y0 + H + 40} color={NEON.em}>AD = 25</Lbl>}
+                    <SideLbl a={A} b={P} off={-20} color={NEON.mag}>x</SideLbl>
+                    <Lbl x={B[0] - 16} y={B[1]}>B</Lbl><Lbl x={C[0] + 16} y={C[1]}>C</Lbl>
+                    <Lbl x={A[0] - 16} y={A[1]}>A</Lbl><Lbl x={D[0] + 16} y={D[1]}>D</Lbl>
+                    {fin && <Badge x={435} y={135}>x = 15</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.6 Semicircunferencia (T2 Ej 1: m=9, n=4, x=6)
+        const SceneSemiMetric = ({ item, step, say }) => {
+            const { m, n } = item.p, c = m + n, Rr = c / 2, h = Math.sqrt(m * n);
+            const sc = 31, cx = 280, cy = 270;
+            const A = [cx - Rr * sc, cy], B = [cx + Rr * sc, cy];
+            const H = [A[0] + m * sc, cy], P = [A[0] + m * sc, cy - h * sc];
+            const aPA = angOf(P[0], P[1], A[0], A[1]), aPB = angOf(P[0], P[1], B[0], B[1]);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <path d={`M ${A[0]} ${A[1]} A ${Rr*sc} ${Rr*sc} 0 0 1 ${B[0]} ${B[1]} Z`} fill="url(#gTri1)" fillOpacity={0.55} stroke={NEON.cyan} strokeWidth={3.5} />
+                    {aux && (step >= 0 || e !== null) && (
+                        <g className="geo-in">
+                            <Seg a={A} b={P} color={NEON.vio} w={3} dash="6 5" />
+                            <Seg a={P} b={B} color={NEON.vio} w={3} dash="6 5" />
+                            <RightMark v={P} a0={aPB} a1={aPA} s={14} />
+                        </g>
+                    )}
+                    <Seg a={P} b={H} color={NEON.mag} w={5} />
+                    <RightMark v={H} a0={0} a1={90} s={14} />
+                    <Lbl x={H[0] + 18} y={(P[1] + H[1]) / 2} color={NEON.mag} size={19}>x</Lbl>
+                    <Lbl x={(A[0] + H[0]) / 2} y={cy + 24} color={NEON.vio}>9</Lbl>
+                    <Lbl x={(H[0] + B[0]) / 2} y={cy + 24} color={NEON.cor}>4</Lbl>
+                    {[A, B, P, H].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i === 2 ? NEON.mag : NEON.cyan} />)}
+                    <Lbl x={A[0] - 18} y={cy}>A</Lbl><Lbl x={B[0] + 18} y={cy}>B</Lbl>
+                    {fin && <Badge x={150} y={80}>x = 6</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.7 Circunferencia tangente a la hipotenusa (T2 Ej 2: AT=8, TP=2, R=4)
+        const SceneCircleTanMetric = ({ item, step, say }) => {
+            const sc = 36, yB = 278, xA = 100;
+            const A = [xA, yB], T = [xA + 8 * sc, yB], P = [xA + 10 * sc, yB], O = [xA + 8 * sc, yB - 4 * sc];
+            const aOA = angOf(O[0], O[1], A[0], A[1]), aOP = angOf(O[0], O[1], P[0], P[1]);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <circle cx={O[0]} cy={O[1]} r={4 * sc} fill="url(#gTri1)" fillOpacity={0.45} stroke={NEON.cyan} strokeWidth={3.5} />
+                    <polygon points={`${A} ${O} ${P}`} fill="url(#gTri2)" fillOpacity={0.45} stroke={NEON.vio} strokeWidth={3.5} strokeLinejoin="round" />
+                    <RightMark v={O} a0={aOP} a1={aOA} s={14} />
+                    {aux && (step >= 0 || e !== null) && (
+                        <g className="geo-in">
+                            <Seg a={O} b={T} color={NEON.mag} w={5} />
+                            <RightMark v={T} a0={0} a1={90} s={13} />
+                            <Lbl x={O[0] + 18} y={(O[1] + T[1]) / 2} color={NEON.mag} size={19}>R</Lbl>
+                        </g>
+                    )}
+                    <Lbl x={(A[0] + T[0]) / 2} y={yB + 24} color={NEON.vio}>8</Lbl>
+                    <Lbl x={(T[0] + P[0]) / 2} y={yB + 24} color={NEON.cor}>2</Lbl>
+                    {[A, T, P, O].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i === 3 ? NEON.mag : NEON.cyan} />)}
+                    <Lbl x={A[0] - 18} y={yB}>A</Lbl><Lbl x={T[0]} y={yB - 16} size={15}>T</Lbl>
+                    <Lbl x={P[0] + 18} y={yB}>P</Lbl><Lbl x={O[0] - 18} y={O[1] - 14}>O</Lbl>
+                    {fin && <Badge x={145} y={76}>R = 4</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.8 Cuadrado ABCD con P en CD y PH ⊥ AP (T2 Ej 3: lado 5, CP=3, DH=0.8)
+        const SceneSquareMetric = ({ item, step, say }) => {
+            const sc = 42, x0 = 135, y0 = 62, L = 5 * sc;
+            const B = [x0, y0], C = [x0 + L, y0], A = [x0, y0 + L], D = [x0 + L, y0 + L];
+            const P = [x0 + L, y0 + 3 * sc], H = [x0 + 5.8 * sc, y0 + L];
+            const aPA = angOf(P[0], P[1], A[0], A[1]), aPH = angOf(P[0], P[1], H[0], H[1]);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <rect x={x0} y={y0} width={L} height={L} fill="#f8fafc" stroke={NEON.cyan} strokeWidth={3.5} />
+                    <polygon points={`${A} ${P} ${H}`} fill="url(#gTri2)" fillOpacity={0.55} stroke={NEON.vio} strokeWidth={3.5} strokeLinejoin="round" />
+                    <Seg a={P} b={D} color={NEON.mag} w={5} />
+                    <RightMark v={B} a0={-90} a1={0} s={12} /><RightMark v={C} a0={180} a1={270} s={12} />
+                    <RightMark v={A} a0={0} a1={90} s={12} /><RightMark v={D} a0={90} a1={180} s={12} />
+                    <RightMark v={P} a0={aPH} a1={aPA} s={13} />
+                    <Lbl x={x0 - 20} y={y0 + L / 2} color={NEON.cyan}>5</Lbl>
+                    <Lbl x={C[0] + 18} y={(C[1] + P[1]) / 2} color={NEON.ink}>3</Lbl>
+                    {aux && step >= 0 && <Lbl x={D[0] - 18} y={(P[1] + D[1]) / 2} color={NEON.mag}>2</Lbl>}
+                    <Lbl x={(A[0] + D[0]) / 2} y={y0 + L + 22} color={NEON.vio}>5</Lbl>
+                    <Lbl x={(D[0] + H[0]) / 2 + 6} y={y0 + L + 22} color={NEON.cor}>DH</Lbl>
+                    {[A, B, C, D, P, H].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i === 4 ? NEON.mag : NEON.cyan} />)}
+                    <Lbl x={B[0] - 16} y={B[1]}>B</Lbl><Lbl x={C[0] + 16} y={C[1]}>C</Lbl>
+                    <Lbl x={A[0] - 16} y={A[1] + 8}>A</Lbl><Lbl x={D[0] - 4} y={D[1] + 22}>D</Lbl>
+                    <Lbl x={P[0] + 18} y={P[1] - 4}>P</Lbl><Lbl x={H[0] + 18} y={H[1] + 8}>H</Lbl>
+                    {fin && <Badge x={455} y={92}>DH = 0,8 cm</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.9 Proyección sobre recta L (T3 Ej 1: 18, 10, 17, x=15)
+        const SceneProjLine = ({ item, step, say }) => {
+            const sc = 12, yL = 295, xA = 160, xB = xA + 15 * sc;
+            const A = [xA, yL - 18 * sc], B = [xB, yL - 10 * sc];
+            const Ap = [xA, yL], Bp = [xB, yL], H = [xA, yL - 10 * sc];
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <Seg a={[60, yL]} b={[490, yL]} color={NEON.cyan} w={4} />
+                    <Lbl x={505} y={yL} color={NEON.cyan}>L</Lbl>
+                    <Seg a={A} b={Ap} color={NEON.vio} w={2.5} dash="6 5" />
+                    <Seg a={B} b={Bp} color={NEON.vio} w={2.5} dash="6 5" />
+                    {aux && (step >= 0 || e !== null) && (
+                        <g className="geo-in">
+                            <polygon points={`${A} ${H} ${B}`} fill="url(#gYel)" fillOpacity={0.5} stroke={NEON.org} strokeWidth={3} />
+                            <RightMark v={H} a0={0} a1={90} s={13} />
+                            <Lbl x={xA - 18} y={(A[1] + H[1]) / 2} color={NEON.cor}>8</Lbl>
+                            <Lbl x={(H[0] + B[0]) / 2} y={H[1] + 18} color={NEON.mag}>x</Lbl>
+                        </g>
+                    )}
+                    <Seg a={A} b={B} color={NEON.mag} w={5} />
+                    <RightMark v={Ap} a0={0} a1={90} s={12} /><RightMark v={Bp} a0={90} a1={180} s={12} />
+                    <SideLbl a={A} b={B} off={-20} color={NEON.mag}>17</SideLbl>
+                    <Lbl x={xA - 42} y={(A[1] + Ap[1]) / 2} color={NEON.ink}>18</Lbl>
+                    <Lbl x={xB + 26} y={(B[1] + Bp[1]) / 2} color={NEON.ink}>10</Lbl>
+                    <Lbl x={(Ap[0] + Bp[0]) / 2} y={yL + 22} color={NEON.em}>x</Lbl>
+                    {[A, B, Ap, Bp].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={i < 2 ? NEON.mag : NEON.cyan} />)}
+                    <Lbl x={A[0]} y={A[1] - 18}>A</Lbl><Lbl x={B[0] + 16} y={B[1] - 10}>B</Lbl>
+                    {fin && <Badge x={440} y={76}>x = 15</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.10 Trapecio rectángulo (T3 Ej 2: bases 8 y 20, altura 5, x=13)
+        const SceneTrapRect = ({ item, step, say }) => {
+            const sc = 18, x0 = 100, yB = 275;
+            const A = [x0, yB], D = [x0 + 20 * sc, yB], B = [x0, yB - 5 * sc], C = [x0 + 8 * sc, yB - 5 * sc], H = [x0 + 8 * sc, yB];
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <polygon points={`${A} ${B} ${C} ${D}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                    {aux && (step >= 0 || e !== null) && (
+                        <g className="geo-in">
+                            <polygon points={`${C} ${H} ${D}`} fill="url(#gYel)" fillOpacity={0.55} />
+                            <Seg a={C} b={H} color={NEON.vio} w={3.5} dash="6 5" />
+                            <RightMark v={H} a0={0} a1={90} s={13} />
+                            <Lbl x={H[0] - 16} y={(C[1] + H[1]) / 2} color={NEON.vio}>5</Lbl>
+                            <Lbl x={(H[0] + D[0]) / 2} y={yB - 16} color={NEON.cor}>12</Lbl>
+                        </g>
+                    )}
+                    <Seg a={C} b={D} color={NEON.mag} w={5} />
+                    <RightMark v={A} a0={0} a1={90} s={13} /><RightMark v={B} a0={-90} a1={0} s={13} />
+                    <Lbl x={(B[0] + C[0]) / 2} y={B[1] - 18} color={NEON.ink}>8</Lbl>
+                    <Lbl x={x0 - 22} y={(A[1] + B[1]) / 2} color={NEON.ink}>5</Lbl>
+                    <Lbl x={(A[0] + D[0]) / 2} y={yB + 24} color={NEON.em}>20</Lbl>
+                    <SideLbl a={C} b={D} off={-20} color={NEON.mag}>x</SideLbl>
+                    {[A, B, C, D].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={NEON.cyan} />)}
+                    {fin && <Badge x={410} y={85}>x = 13</Badge>}
+                </g>
+            )} />;
+        };
+
+        // 8.11 Cuadrilátero con dos ángulos rectos (T3 Ej 3: 15, 20, 24, x=7, d=25)
+        const SceneQuadRight = ({ item, step, say }) => {
+            // Coordenadas exactas: A=(0,0), D=(24,0), C=(24,7), diagonal AC=25, B formando ángulo recto con lados 15 y 20
+            const sc = 13, ox = 115, oy = 290;
+            const tx = (x) => ox + x * sc, ty = (y) => oy - y * sc;
+            const A = [tx(0), ty(0)], D = [tx(24), ty(0)], C = [tx(24), ty(7)];
+            // Vector AC = (24, 7), longitud 25. B está a distancia 15 de A con proyección 9 sobre AC y altura 12 perpendicular
+            const ux = 24 / 25, uy = 7 / 25, nx = -uy, ny = ux;
+            const B = [tx(9 * ux + 12 * nx), ty(9 * uy + 12 * ny)];
+            const aBA = angOf(B[0], B[1], A[0], A[1]), aBC = angOf(B[0], B[1], C[0], C[1]);
+            return <GeoScene item={item} step={step} say={say} render={({ step, aux, e, fin }) => (
+                <g>
+                    <polygon points={`${A} ${B} ${C} ${D}`} fill="url(#gTri1)" stroke={NEON.cyan} strokeWidth={3.5} strokeLinejoin="round" />
+                    {aux && (step >= 0 || e !== null) && (
+                        <g className="geo-in">
+                            <Seg a={A} b={C} color={NEON.org} w={4} dash="7 5" />
+                            <SideLbl a={A} b={C} off={18} color={NEON.cor}>{step >= 1 ? 'd = 25' : 'd'}</SideLbl>
+                        </g>
+                    )}
+                    <Seg a={C} b={D} color={NEON.mag} w={5} />
+                    <RightMark v={B} a0={aBC} a1={aBA} s={14} />
+                    <RightMark v={D} a0={90} a1={180} s={14} />
+                    <SideLbl a={A} b={B} off={-20} color={NEON.ink}>15</SideLbl>
+                    <SideLbl a={B} b={C} off={-20} color={NEON.ink}>20</SideLbl>
+                    <Lbl x={(A[0] + D[0]) / 2} y={oy + 22} color={NEON.ink}>24</Lbl>
+                    <Lbl x={D[0] + 20} y={(C[1] + D[1]) / 2} color={NEON.mag}>x</Lbl>
+                    {[A, B, C, D].map((v, i) => <Dot key={i} x={v[0]} y={v[1]} color={NEON.cyan} />)}
+                    {fin && <Badge x={435} y={76}>x = 7</Badge>}
+                </g>
+            )} />;
+        };
+
+        const SCENE_MAP = {
+            simPair: SceneSimPair, simParallel: SceneSimParallel, simBowtie: SceneSimBowtie,
+            rightMetric: SceneRightMetric, rectMetric: SceneRectMetric, semiMetric: SceneSemiMetric,
+            circleTanMetric: SceneCircleTanMetric, squareMetric: SceneSquareMetric,
+            projLine: SceneProjLine, trapRect: SceneTrapRect, quadRight: SceneQuadRight
+        };
+
+        // =========================================================================
+        // 9. LABORATORIO PRINCIPAL
+        // =========================================================================
+        const MuteBtn = ({ muted, onClick }) => (
+            <button onClick={onClick} aria-label={muted ? 'Activar sonido' : 'Silenciar'} className="shrink-0 w-11 h-11 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95">
+                {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+        );
+
+        const StepItem = ({ s, i, current }) => (
+            <div data-step={i} className={`rounded-2xl px-2.5 sm:px-3 py-2 border-2 transition-all ${s.final && current ? 'bg-gradient-to-br from-[#ecfdf5] to-[#d1fae5] border-[#10b981] animate-finalGlowNeon' : current ? 'bg-white border-[#ff2e93] shadow-[0_0_14px_rgba(255,46,147,0.3)] animate-fadeUp' : 'bg-white/95 border-white'}`}>
+                <div className={`flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-wider ${s.final && current ? 'text-emerald-700' : 'text-[#c026d3]'}`}>
+                    <span className={`inline-flex items-center justify-center min-w-[1.4rem] h-5 px-1 rounded-lg text-white ${s.final && current ? 'bg-emerald-600' : 'bg-[#ff2e93]'}`}>{s.final ? '★' : i + 1}</span>
+                    {s.t}
+                </div>
+                <div className={`mt-1 flex flex-col gap-1 ${s.final && current ? 'm-final' : 'm-step'}`}>
+                    {s.tex.map((t, j) => <Tex key={j} block tex={s.final && j === s.tex.length - 1 ? R`\boxed{${t}}` : t} />)}
+                </div>
+            </div>
+        );
+
+        const Lab = ({ blockIdx, setBlockIdx, groupIdx, setGroupIdx, itemIdx, setItemIdx, done, markDone, muted, toggleMute, goHome }) => {
+            const block = BLOCKS[blockIdx];
+            const group = block.groups[groupIdx];
+            const item = group.items[itemIdx];
+            const steps = item.steps, last = steps.length - 1;
+
+            const [step, setStep] = useState(0);
+            const [msg, setMsg] = useState(null);
+            const [sceneKey, setSceneKey] = useState(0);
+            const [confetti, fire] = useConfetti();
+            const wb = useWhiteboard();
+            const boardRef = useRef(null);
+            const Scene = SCENE_MAP[item.kind];
+
+            useEffect(() => { setStep(0); setMsg(null); }, [blockIdx, groupIdx, itemIdx]);
+
+            const go = (n) => {
+                n = Math.max(0, Math.min(last, n));
+                setMsg(null); setStep(n);
+                if (n === last && step !== last) { sfx('success'); fire(); markDone(item.id); }
+                else sfx(n < step ? 'pop-reverse' : 'pop');
+            };
+            const next = () => {
+                AudioController.init(); AudioController.startBGM();
+                if (step < last) go(step + 1);
+                else if (itemIdx < group.items.length - 1) { sfx('swoosh'); setItemIdx(itemIdx + 1); }
+                else if (groupIdx < block.groups.length - 1) { sfx('swoosh'); setGroupIdx(groupIdx + 1); setItemIdx(0); }
+                else { sfx('swoosh'); goHome(); }
+            };
+            const prev = () => step > 0 && go(step - 1);
+            const reset = () => { sfx('swoosh'); setStep(0); setMsg(null); setSceneKey(k => k + 1); };
+
+            useEffect(() => {
+                const k = (e) => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            });
+            useEffect(() => {
+                const c = boardRef.current; if (!c) return;
+                const el = c.querySelector(`[data-step="${step}"]`);
+                if (el && c.scrollHeight > c.clientHeight + 2) c.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+            }, [step, item.id]);
+
+            const say = useCallback((t) => setMsg(t), []);
+            const text = msg || steps[step].say;
+
+            return (
+                <div className="lab-shell relative z-10 flex flex-col gap-1.5 safe-x safe-t safe-b">
+                    {confetti}
+                    <header className="flex flex-wrap items-center gap-2">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} className="shrink-0 h-11 px-3 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center gap-1.5 font-black text-sm hover:bg-white/20 active:scale-95">
+                            <Home size={19} /><span className="hidden sm:inline">Portada</span>
+                        </button>
+                        <div className="flex-1 min-w-0 font-black leading-tight text-sm sm:text-lg lg:text-xl truncate">
+                            <span className="text-[#ffe600]">Profe 20 Lab</span>
+                            <span className="text-white/60"> · </span>
+                            <span className="neon-text">Refuerzo final de geometría</span>
+                        </div>
+                        <button onClick={() => { sfx('swoosh'); setBlockIdx(blockIdx === 0 ? 1 : 0); setGroupIdx(0); setItemIdx(0); }}
+                            className="shrink-0 h-11 px-3 rounded-2xl bg-white/15 border-2 border-[#ffe600]/70 text-[#ffe600] font-black text-xs sm:text-sm hover:bg-white/25 active:scale-95">
+                            ⇄ Ir al {blockIdx === 0 ? 'Bloque 2' : 'Bloque 1'}
+                        </button>
+                        <MuteBtn muted={muted} onClick={toggleMute} />
+                    </header>
+
+                    {/* Pestañas de Casos / Teoremas */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {block.groups.map((g, gi) => (
+                            <button key={g.id} onClick={() => { sfx('swoosh'); setGroupIdx(gi); setItemIdx(0); }}
+                                className={`flex-1 min-w-[120px] min-h-[44px] px-2.5 py-1 rounded-2xl font-black text-xs sm:text-sm border-2 transition-all active:scale-95 ${gi === groupIdx ? 'text-[#0a0322] border-white scale-[1.02]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}
+                                style={gi === groupIdx ? { background: g.color, boxShadow: `0 0 14px ${g.color}` } : {}}>
+                                {g.short}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Sub-pestañas: Explicación + 3 Ejemplos */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        {group.items.map((it, ii) => (
+                            <button key={it.id} onClick={() => { sfx('pop'); setItemIdx(ii); }}
+                                className={`relative min-h-[44px] px-2.5 py-1 rounded-xl font-black text-xs sm:text-sm border-2 transition-all flex items-center justify-center gap-1.5 ${ii === itemIdx ? 'bg-white text-[#0a0322] border-[#ff2e93] shadow-[0_0_12px_rgba(255,46,147,0.5)]' : 'bg-white/10 text-white/90 border-white/20 hover:bg-white/20'}`}>
+                                <span>{it.tab}</span>
+                                {done.includes(it.id) && <span className="w-5 h-5 rounded-full bg-[#c6ff00] text-[#0a0322] text-[11px] leading-5 font-black">✓</span>}
+                            </button>
+                        ))}
+                    </div>
+
+                    <main className="lab-main">
+                        <div className="stage relative flex flex-col rounded-[1.5rem] overflow-hidden bg-white border-[4px] border-white shadow-[0_0_0_3px_rgba(255,61,242,0.75),0_20px_50px_rgba(0,0,0,0.5)]">
+                            <div className="shrink-0 bg-[#0a0322] px-2.5 sm:px-4 py-2 border-b-4" style={{ borderColor: group.color }}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: group.color }}>
+                                        {item.emoji} {group.short} · {item.tab}
+                                    </span>
+                                    {wb.toolbar}
+                                </div>
+                                <p className="mt-1.5 text-white font-extrabold text-xs sm:text-sm lg:text-base leading-snug m-head"><Tx text={item.stmt} hl="text-[#ffe600]" /></p>
+                            </div>
+                            <div className="split relative flex-1 min-h-0">
+                                {wb.canvas}
+                                <section className="split-main scroll-y thin-scroll relative bg-slate-50 p-2 sm:p-3 flex flex-col">
+                                    <div className="absolute inset-0 opacity-[0.04] pointer-events-none bg-[radial-gradient(#0f172a_1.5px,transparent_1.5px)] [background-size:20px_20px]" />
+                                    <Scene key={item.id + '-' + sceneKey} item={item} step={step} say={say} />
+                                </section>
+                                <aside className="split-side flex flex-col gap-2 p-2 sm:p-3 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-800">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#7c3aed]">Resolución paso a paso</span>
+                                        <div className="flex gap-1">{steps.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i <= step ? 'bg-[#ff2e93] w-5' : 'bg-white w-2.5'}`} />)}</div>
+                                    </div>
+                                    <div ref={boardRef} className="relative scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-1.5 pr-0.5">
+                                        {steps.slice(0, step + 1).map((s, i) => <StepItem key={item.id + '-' + i} s={s} i={i} current={i === step} />)}
+                                    </div>
+                                    <RobotSays text={text} step={step} maxSteps={last} highlight={!!msg} />
+                                    <div className="flex gap-1.5 items-stretch">
+                                        <BigBtn kind="violet" onClick={prev} disabled={step === 0} className="px-3"><ChevronLeft size={20} /><span className="hidden min-[420px]:inline">Anterior</span></BigBtn>
+                                        <div className="shrink-0 min-w-[3rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-sm px-1.5">{step + 1}/{steps.length}</div>
+                                        <BigBtn kind={step === last ? 'ok' : 'hot'} onClick={next} className="flex-1 min-w-0">
+                                            <span className="truncate">{step < last ? '¡Siguiente paso!' : itemIdx < group.items.length - 1 ? `¡Ir al ${group.items[itemIdx + 1].tab}!` : '¡Siguiente tema!'}</span><ChevronRight size={20} />
+                                        </BigBtn>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        <BigBtn kind="lime" small onClick={() => go(last)} disabled={step === last}>👁️ Ver todo</BigBtn>
+                                        <BigBtn kind="light" small onClick={reset}>↺ Reiniciar</BigBtn>
+                                    </div>
+                                </aside>
+                            </div>
+                        </div>
+                    </main>
+                    <footer className="hide-short text-center text-[11px] font-bold text-white/45 flex items-center justify-center gap-1.5">
+                        <Rocket size={12} /> Profe 20 Lab · ← → para pasos · Shift con lápiz = línea recta · Resaltador se desvanece en 2 s · Esc = Usar
+                    </footer>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 10. PORTADA CON DOS GRANDES BLOQUES DE ACCESO
+        // =========================================================================
+        const Cover = ({ openBlock, done, muted, toggleMute }) => {
+            const countBlock = (b) => {
+                const all = b.groups.flatMap(g => g.items.map(it => it.id));
+                const ok = all.filter(id => done.includes(id)).length;
+                return { ok, total: all.length, pct: Math.round((ok / all.length) * 100) };
+            };
+            return (
+                <div className="relative z-10 screen-min flex flex-col safe-x safe-t safe-b">
+                    <div className="flex justify-end"><MuteBtn muted={muted} onClick={toggleMute} /></div>
+                    <div className="flex-1 w-full max-w-6xl mx-auto flex flex-col items-center justify-center gap-4 pb-6">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border-2 border-yellow-300/70 backdrop-blur-md font-black text-[#ffe600] text-sm sm:text-base">
+                            <Rocket size={18} /> Profe 20 Lab
+                        </div>
+                        <h1 className="text-center font-black uppercase tracking-tight leading-[0.98] text-[2rem] min-[420px]:text-5xl sm:text-6xl">
+                            <span className="neon-text-big">Refuerzo final</span><br /><span className="neon-text-big">de geometría</span>
+                        </h1>
+                        <p className="text-center text-white/85 font-extrabold text-sm sm:text-lg max-w-2xl">
+                            Semejanza de triángulos y Relaciones métricas en el triángulo rectángulo
+                        </p>
+                        <div className="w-full max-w-2xl">
+                            <RobotSays text={R`¡Hola! Bienvenido a **Profe 20 Lab**. Elige uno de los dos bloques de abajo para repasar cada caso y teorema **paso a paso** con gráficos exactos, retos y pizarra digital. 🚀`} step={1} maxSteps={3} />
+                        </div>
+
+                        {/* DOS GRANDES TARJETAS DE ACCESO EN LA PORTADA */}
+                        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-2">
+                            {BLOCKS.map((b, bi) => {
+                                const st = countBlock(b);
+                                return (
+                                    <button key={b.id} onClick={() => openBlock(bi)}
+                                        className="group relative text-left rounded-[1.8rem] border-[3px] border-white/30 bg-white/10 backdrop-blur-md p-5 sm:p-6 hover:border-yellow-300 hover:-translate-y-1 active:scale-[0.99] transition-all overflow-hidden flex flex-col gap-3 shadow-[0_18px_45px_rgba(0,0,0,0.4)]">
+                                        <div className={`absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity bg-gradient-to-br ${b.gradient}`} />
+                                        <div className="relative flex items-center justify-between gap-2">
+                                            <span className="px-3 py-1 rounded-xl font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: b.color }}>{b.badge}</span>
+                                            <span className="text-xs sm:text-sm font-black text-[#c6ff00]">{st.ok}/{st.total} completados</span>
+                                        </div>
+                                        <div className="relative flex items-start gap-3">
+                                            <span className="text-3xl sm:text-4xl">{b.emoji}</span>
+                                            <div>
+                                                <h2 className="font-black text-white text-xl sm:text-2xl leading-tight">{b.title}</h2>
+                                                <p className="mt-1 text-white/80 font-bold text-xs sm:text-sm">{b.subtitle}</p>
+                                            </div>
+                                        </div>
+                                        <div className="relative flex flex-wrap gap-1.5">
+                                            {b.groups.map(g => (
+                                                <span key={g.id} className="px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white font-extrabold text-[11px] sm:text-xs">{g.short}</span>
+                                            ))}
+                                        </div>
+                                        <div className="relative mt-auto pt-2 flex flex-col gap-2">
+                                            <div className="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+                                                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${st.pct}%`, background: b.color }} />
+                                            </div>
+                                            <div className={`w-full py-2.5 rounded-2xl font-black text-center text-sm sm:text-base text-white bg-gradient-to-r ${b.gradient} shadow-lg`}>
+                                                🚀 Entrar al {b.badge}
+                                            </div>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    <footer className="text-center text-[11px] sm:text-xs font-bold text-white/45">
+                        Profe 20 Lab · Refuerzo final de geometría · Semejanza y Relaciones Métricas
+                    </footer>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 11. APP PRINCIPAL
+        // =========================================================================
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [blockIdx, setBlockIdx] = useState(0);
+            const [groupIdx, setGroupIdx] = useState(0);
+            const [itemIdx, setItemIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [done, setDone] = useState(() => {
+                try { return JSON.parse(localStorage.getItem('profe20_geo_final_done') || '[]'); } catch (e) { return []; }
+            });
+            const markDone = useCallback((id) => setDone(d => {
+                if (d.includes(id)) return d;
+                const n = [...d, id];
+                try { localStorage.setItem('profe20_geo_final_done', JSON.stringify(n)); } catch (e) {}
+                return n;
+            }), []);
+
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const openBlock = (bi) => {
+                AudioController.init(); AudioController.startBGM(); sfx('swoosh');
+                setBlockIdx(bi); setGroupIdx(0); setItemIdx(0); setView('lab'); window.scrollTo(0, 0);
+            };
+
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    {view === 'cover'
+                        ? <Cover openBlock={openBlock} done={done} muted={muted} toggleMute={toggleMute} />
+                        : <Lab blockIdx={blockIdx} setBlockIdx={setBlockIdx} groupIdx={groupIdx} setGroupIdx={setGroupIdx} itemIdx={itemIdx} setItemIdx={setItemIdx} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} />}
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
